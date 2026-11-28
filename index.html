@@ -56,7 +56,12 @@ svg.i{width:1em;height:1em;flex:none;fill:none;stroke:currentColor;stroke-width:
   font-size:11vw;text-transform:uppercase;position:relative;z-index:1}
 .name .out{color:var(--bg);-webkit-text-stroke:.026em var(--ink);paint-order:stroke fill}
 .portrait{position:absolute;left:50%;bottom:0;z-index:2;height:var(--ph,62vh);transform:translateX(-50%);pointer-events:none}
+.p-in{position:relative;height:100%;pointer-events:auto}
 .portrait img{display:block;height:100%;width:auto;max-width:none}
+.portrait .p-color{position:absolute;inset:0;opacity:0;transition:opacity .45s ease;
+  -webkit-mask-image:radial-gradient(circle calc(var(--ph,60vh) * .34) at var(--mx,50%) var(--my,35%),#000 45%,transparent 100%);
+  mask-image:radial-gradient(circle calc(var(--ph,60vh) * .34) at var(--mx,50%) var(--my,35%),#000 45%,transparent 100%)}
+.p-in:hover .p-color{opacity:1}
 .hero-info{position:absolute;left:calc(var(--pad) + 1.4vw);bottom:13%;z-index:3;max-width:250px}
 .hero-info h2{font-size:clamp(22px,2.1vw,30px);font-weight:700;letter-spacing:-.01em;overflow:hidden}
 .hero-info h2 span{display:block}
@@ -118,8 +123,7 @@ section{position:relative}
 .svc-desc{display:grid;grid-template-rows:0fr;transition:grid-template-rows .5s var(--ease)}
 .svc-desc p{overflow:hidden;min-height:0;max-width:34em;font-size:14.5px;color:rgba(255,255,255,.72);opacity:0;transform:translateY(14px);transition:opacity .4s,transform .5s var(--ease)}
 .svc-ico{position:relative;width:26px;height:26px;flex:none;font-size:26px}
-.svc-ico svg{position:absolute;inset:0;transition:opacity .3s,transform .5s var(--ease)}
-.svc-ico svg+svg{opacity:0;transform:rotate(-90deg) scale(.5)}
+.svc-ico svg{position:absolute;inset:0;transition:transform .5s var(--ease)}
 .svc-prev{position:absolute;right:13%;top:-38px;width:clamp(130px,17vw,236px);aspect-ratio:64/45;padding:6px;background:#fff;border-radius:4px;
   box-shadow:0 18px 40px rgba(0,0,0,.28);opacity:0;transform:translateY(36px) scale(.7);transform-origin:50% 80%;pointer-events:none;z-index:3;
   transition:opacity .3s,transform .6s var(--ease)}
@@ -130,8 +134,8 @@ section{position:relative}
 .svc.active .roll span+span{transform:none}
 .svc.active .svc-desc{grid-template-rows:1fr}
 .svc.active .svc-desc p{opacity:1;transform:none;transition-delay:.12s;padding-top:10px}
-.svc.active .svc-ico svg:first-child{opacity:0;transform:rotate(90deg) scale(.5)}
-.svc.active .svc-ico svg+svg{opacity:1;transform:none}
+.svc.active .svc-ico svg{transform:rotate(45deg)}
+.svc-desc u{display:inline-block;margin-left:4px;color:#fff;text-underline-offset:3px}
 .svc.active .svc-prev{opacity:1;transform:rotate(8deg)}
 
 /* ---------- experience ---------- */
@@ -139,7 +143,14 @@ section{position:relative}
 .xp-head{display:flex;justify-content:space-between;align-items:center;gap:20px}
 .xp-head>#years{position:relative;z-index:1;font-size:15px;font-weight:500;color:#d6d6d6}
 .xp-row{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:24px 12px;border-bottom:1px solid rgba(255,255,255,.1);transition:background .3s,padding .4s var(--ease)}
-.xp-row:hover{background:rgba(255,255,255,.03);padding-inline:20px}
+.xp-row[data-group]{cursor:pointer}
+.xp-row[data-group]:hover,.xp-row[data-group]:focus-visible{background:rgba(255,255,255,.03);padding-inline:20px}
+.xp-row .xp-r{display:flex;align-items:center;gap:16px}
+.xp-row .xp-r svg{font-size:18px;color:#9b9b9b}
+.edu-row{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:28px 18px;border-bottom:1px solid var(--line)}
+.edu-row b{display:block;font-size:clamp(20px,2.1vw,30px);font-weight:500;letter-spacing:-.01em}
+.edu-row em{display:block;font-style:normal;color:var(--grey);font-size:16px;margin-top:6px}
+.edu-row time{color:var(--grey);font-size:15.5px;white-space:nowrap}
 .xp-row b{display:block;font-size:17px;font-weight:600}
 .xp-row em{display:block;font-style:normal;color:#9b9b9b;font-size:16px;margin-top:6px}
 .xp-row time{color:#9b9b9b;font-size:15.5px;white-space:nowrap}
@@ -219,7 +230,7 @@ section{position:relative}
   .grid{grid-template-columns:1fr}
   .work-bar{flex-direction:column;align-items:flex-start;gap:16px}
   .svc-prev{right:56px;top:-30px}
-  .xp-row{flex-direction:column;align-items:flex-start;gap:8px}
+  .xp-row,.edu-row{flex-direction:column;align-items:flex-start;gap:8px}
   .pd-head{flex-direction:column;padding-inline:var(--pad)}
   .pd-meta{text-align:left}
   .foot{justify-content:center}
@@ -250,6 +261,7 @@ section{position:relative}
         <button data-to="work">Work <small id="n-work"></small></button>
         <button data-to="expertise">Expertise <small id="n-svc"></small></button>
         <button data-to="experience">Experience <small id="n-xp"></small></button>
+        <button data-to="education">Education</button>
         <button data-to="contact">Contact</button>
       </div>
       <button class="pill dark l-up" style="--d:.55s" data-to="contact">Let's Talk <svg class="i"><use href="#i-arrow"/></svg></button>
@@ -257,12 +269,12 @@ section{position:relative}
 
     <h1 class="name l-fade" style="--d:.3s" id="name"></h1>
 
-    <div class="portrait" aria-hidden="true"><img class="l-rise" style="--d:1.5s" src="assets/portrait.png" alt=""></div>
+    <div class="portrait" aria-hidden="true"><div class="p-in l-rise" style="--d:1.5s"><img src="assets/portrait.png" alt=""><img class="p-color" src="assets/portrait-color.png" alt=""></div></div>
 
     <div class="hero-info">
       <h2><span class="l-mask" style="--d:.95s" id="role"></span></h2>
       <p class="l-up" style="--d:1.05s" id="pitch"></p>
-      <button class="pill dark l-up" style="--d:1.15s" data-to="contact">Let's collaborate <svg class="i"><use href="#i-arrow"/></svg></button>
+      <button class="pill dark l-up" style="--d:1.15s" data-to="work">View my work <svg class="i"><use href="#i-arrow"/></svg></button>
     </div>
     <div class="hero-social" id="hero-social"></div>
   </section>
@@ -276,7 +288,7 @@ section{position:relative}
       </div>
       <div class="work-bar" data-r style="--d:.2s">
         <div class="tabs" id="tabs"></div>
-        <a class="pill" id="more-link" target="_blank" rel="noopener">More on LinkedIn <svg class="i"><use href="#i-arrow"/></svg></a>
+        <a class="pill" id="more-link" target="_blank" rel="noopener">More on GitHub <svg class="i"><use href="#i-arrow"/></svg></a>
       </div>
       <div class="grid" id="grid"></div>
     </div>
@@ -299,6 +311,15 @@ section{position:relative}
       <span data-r style="--d:.1s" id="years"></span>
     </div>
     <ul id="xp"></ul>
+  </section>
+
+  <!-- ================= EDUCATION ================= -->
+  <section class="sec" id="education">
+    <div class="head">
+      <span class="wm" aria-hidden="true">EDUCATION</span>
+      <h2 class="title" data-r><i>/</i>EDUCATION</h2>
+    </div>
+    <ul id="edu"></ul>
   </section>
 
   <!-- ================= CONTACT ================= -->
@@ -431,10 +452,12 @@ const DATA = {
     {name:'ML & Deep Learning', desc:'GANs, CNNs, recommendation systems, and classification and regression models with PyTorch, TensorFlow, and scikit-learn.', art:'dcgan'},
   ],
   experience: [
-    {co:'MPIRIQ', role:'AI Engineer · Munich (Remote)', when:'Jul 2025 - Now', art:'trial'},
-    {co:'Gravitas AI', role:'AI Engineer · London (Remote)', when:'Feb 2024 - Jun 2025', art:'icmr'},
-    {co:'Aligarh Muslim University', role:'M.Sc. in Data Science', when:'2022 - 2024'},
-    {co:'Aligarh Muslim University', role:'B.Tech. in Mechanical Engineering', when:'2017 - 2021'},
+    {co:'MPIRIQ', role:'AI Engineer · Munich (Remote)', when:'Jul 2025 - Now', art:'trial', group:'mpiriq'},
+    {co:'Gravitas AI', role:'AI Engineer · London (Remote)', when:'Feb 2024 - Jun 2025', art:'icmr', group:'gravitas'},
+  ],
+  education: [
+    {degree:'M.Sc. in Data Science', school:'Aligarh Muslim University', when:'2022 - 2024'},
+    {degree:'B.Tech. in Mechanical Engineering', school:'Aligarh Muslim University', when:'2017 - 2021'},
   ],
 };
 
@@ -543,7 +566,7 @@ $('#years').textContent = DATA.years;
 $('#n-work').textContent = `[${String(DATA.projects.length).padStart(2, '0')}]`;
 $('#n-svc').textContent = `[${DATA.expertise.length}]`;
 $('#n-xp').textContent = `[${DATA.yearsShort}]`;
-$('#more-link').href = DATA.socials[0].href;
+$('#more-link').href = DATA.socials[1].href;
 $$('[data-status]').forEach(e => e.textContent = DATA.status);
 $('#hero-social').innerHTML = DATA.socials.map((s, i) =>
   `<a class="pill l-up" style="--d:${1.05 + i * .1}s" href="${s.href}"${ext(s.href)}>${ico(s.icon)}${s.label}</a>`).join('');
@@ -562,19 +585,25 @@ $('#grid').innerHTML = DATA.projects.map(cardHTML).join('');
 
 $('#svc').innerHTML = DATA.expertise.map((s, i) => `
   <li class="svc" data-r="left" style="--d:${i * .12}s">
-    <div class="svc-in" tabindex="0" role="button" aria-expanded="false">
+    <a class="svc-in" href="#/project/${s.art}" aria-label="${s.name}: see ${DATA.projects.find(p => p.id === s.art).title}">
       <div class="svc-text">
         <span class="roll"><span>${s.name}</span><span aria-hidden="true">${s.name}</span></span>
-        <div class="svc-desc"><p>${s.desc}</p></div>
+        <div class="svc-desc"><p>${s.desc} <u>See it in ${DATA.projects.find(p => p.id === s.art).title}</u></p></div>
       </div>
       <div class="svc-prev">${visual(s.art)}</div>
-      <span class="svc-ico">${ico('arrow')}${ico('x')}</span>
-    </div>
+      <span class="svc-ico">${ico('arrow')}</span>
+    </a>
   </li>`).join('');
 
+// Experience rows open the Work section filtered to that company.
 $('#xp').innerHTML = DATA.experience.map((x, i) => `
-  <li class="xp-row" data-r style="--d:${i * .15}s" data-art="${x.art || ''}">
-    <div><b>${x.co}</b><em>${x.role}</em></div><time>${x.when}</time>
+  <li class="xp-row" data-r style="--d:${i * .15}s" data-art="${x.art || ''}" data-group="${x.group}" tabindex="0" role="button" aria-label="${x.co}: show projects">
+    <div><b>${x.co}</b><em>${x.role}</em></div><span class="xp-r"><time>${x.when}</time>${ico('arrow')}</span>
+  </li>`).join('');
+
+$('#edu').innerHTML = DATA.education.map((x, i) => `
+  <li class="edu-row" data-r style="--d:${i * .12}s">
+    <div><b>${x.degree}</b><em>${x.school}</em></div><time>${x.when}</time>
   </li>`).join('');
 
 const ctaHTML = () => `
@@ -583,8 +612,8 @@ const ctaHTML = () => `
   <p data-r style="--d:.12s">Whether it is a RAG system, an LLM agent, or a voice bot, I would be glad to hear what you are building.</p>
   <a class="pill dark" data-r style="--d:.18s" href="mailto:${DATA.email}">Contact Me ${ico('arrow')}</a>
   <div class="foot">
-    <span class="pill dark me" data-r style="--d:.24s"><img src="assets/portrait.png" alt="">${DATA.first} ${DATA.last}</span>
-    ${DATA.socials.map((s, i) => `<a class="pill" data-r style="--d:${.3 + i * .06}s" href="${s.href}"${ext(s.href)}>${ico(s.icon)}${s.label}</a>`).join('')}
+    <button class="pill dark me" data-r style="--d:.24s" data-to="top" title="Back to top"><img src="assets/portrait-color.png" alt="">${DATA.first} ${DATA.last}</button>
+    ${DATA.socials.filter(s => s.icon !== 'mail').map((s, i) => `<a class="pill" data-r style="--d:${.3 + i * .06}s" href="${s.href}"${ext(s.href)}>${ico(s.icon)}${s.label}</a>`).join('')}
   </div>`;
 $('#contact').innerHTML = ctaHTML();
 
@@ -638,11 +667,12 @@ function smoother(el){
   return { to(y){ if (reduced) return set(y); if (!run) c = get(); t = clamp(y); go(); } };
 }
 const pageScroll = smoother(window);
-smoother(sheet);
+const sheetScroll = smoother(sheet);
 sheet.addEventListener('scroll', reveal, {passive: true});
 sheet.addEventListener('transitionend', e => { if (e.target === sheet) reveal(); });
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-to]'); if (!b) return;
+  if (sheetOpen && b.dataset.to === 'top') return sheetScroll.to(0);
   const go = () => pageScroll.to($('#' + b.dataset.to).getBoundingClientRect().top + scrollY);
   if (sheetOpen){ location.hash = '#/'; setTimeout(go, 500); } else go();
 });
@@ -655,25 +685,38 @@ function parallax(){
 if (!reduced){ addEventListener('scroll', parallax, {passive: true}); sheet.addEventListener('scroll', parallax, {passive: true}); parallax(); }
 
 // 5. Work filter tabs.
-$('#tabs').addEventListener('click', e => {
-  const b = e.target.closest('button'); if (!b) return;
-  $$('#tabs button').forEach(x => x.setAttribute('aria-pressed', x === b));
+function setFilter(f){
+  $$('#tabs button').forEach(x => x.setAttribute('aria-pressed', x.dataset.f === f));
   $$('#grid .card').forEach(c => {
-    const show = b.dataset.f === 'all' || c.dataset.type === b.dataset.f;
+    const show = f === 'all' || c.dataset.type === f;
     c.classList.toggle('hide', !show); c.classList.remove('in');
     if (show) requestAnimationFrame(() => requestAnimationFrame(() => c.classList.add('in')));
   });
-});
+}
+$('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setFilter(b.dataset.f); });
 
-// 6. Expertise rows: hover on desktop, tap / Enter to toggle elsewhere.
+// 6. Expertise rows: each row is a link to a related project. Hover or keyboard focus expands it;
+//    on touch screens the first tap expands and the second tap follows the link.
+const canHover = matchMedia('(hover:hover)').matches;
 $$('.svc').forEach(li => {
   const row = $('.svc-in', li);
-  const set = on => { li.classList.toggle('active', on); row.setAttribute('aria-expanded', on); };
-  const only = on => { $$('.svc.active').forEach(o => { if (o !== li){ o.classList.remove('active'); $('.svc-in', o).setAttribute('aria-expanded', false); } }); set(on); };
-  if (matchMedia('(hover:hover)').matches){ li.addEventListener('mouseenter', () => only(true)); li.addEventListener('mouseleave', () => set(false)); }
-  row.addEventListener('click', () => { if (!matchMedia('(hover:hover)').matches) only(!li.classList.contains('active')); });
-  row.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); only(!li.classList.contains('active')); } });
+  const only = on => { $$('.svc.active').forEach(o => { if (o !== li) o.classList.remove('active'); }); li.classList.toggle('active', on); };
+  if (canHover){ li.addEventListener('mouseenter', () => only(true)); li.addEventListener('mouseleave', () => only(false)); }
+  row.addEventListener('focus', () => only(true)); row.addEventListener('blur', () => only(false));
+  row.addEventListener('click', e => { if (!canHover && !li.classList.contains('active')){ e.preventDefault(); only(true); } });
 });
+
+// 6b. Experience rows: show that company's projects.
+$$('.xp-row[data-group]').forEach(r => {
+  const go = () => { setFilter(r.dataset.group); pageScroll.to($('#work').getBoundingClientRect().top + scrollY); };
+  r.addEventListener('click', go);
+  r.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); go(); } });
+});
+
+// 6c. Portrait: the colour version is revealed in a soft circle around the cursor.
+const pIn = $('.p-in');
+pIn.addEventListener('mousemove', e => { const r = pIn.getBoundingClientRect();
+  pIn.style.setProperty('--mx', (e.clientX - r.left) + 'px'); pIn.style.setProperty('--my', (e.clientY - r.top) + 'px'); });
 
 // 7. Experience rows: tilted preview that trails the cursor (rows without artwork show none).
 const fl = $('#float'), flIn = $('#float > div');
@@ -702,8 +745,8 @@ function buildSheet(p){
   const oss = p.group === 'oss';
   const company = oss ? 'Open source' : DATA.groups.find(g => g.id === p.group).label;
   const btns = oss
-    ? `<a class="pill dark" href="${p.repo}" target="_blank" rel="noopener">View on GitHub ${ico('arrow')}</a><a class="pill" href="mailto:${DATA.email}">Contact Me</a>`
-    : `<a class="pill dark" href="mailto:${DATA.email}">Get in touch ${ico('arrow')}</a><a class="pill" href="${DATA.socials[0].href}" target="_blank" rel="noopener">LinkedIn</a>`;
+    ? `<a class="pill dark" href="${p.repo}" target="_blank" rel="noopener">View on GitHub ${ico('arrow')}</a>`
+    : `<a class="pill dark" href="mailto:${DATA.email}">Get in touch ${ico('arrow')}</a>`;
   const extra = (p.results ? `<figure class="frame" data-r><div class="stats">${p.results.map(r => `<div><strong>${r.v}</strong><span>${r.k}</span></div>`).join('')}</div></figure>` : '')
     + (p.shots || []).map(s => `<figure class="frame" data-r>${visual(p.id, s)}</figure>`).join('');
   sheet.innerHTML = `
