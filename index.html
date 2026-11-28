@@ -48,7 +48,7 @@ svg.i{width:1em;height:1em;flex:none;fill:none;stroke:currentColor;stroke-width:
 /* ---------- hero ---------- */
 .hero{position:relative;height:100vh;min-height:640px;max-height:1100px;overflow:hidden;background:var(--bg);padding:0 var(--pad)}
 .nav{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:28px 0;position:relative;z-index:5}
-.nav-links{display:flex;gap:clamp(24px,6vw,96px)}
+.nav-links{display:flex;gap:clamp(16px,3.4vw,60px)}
 .nav-links button{font-size:14px;font-weight:600;display:flex;gap:6px;align-items:baseline}
 .nav-links small{font-size:10.5px;color:#a3a3a3;font-weight:500}
 .nav-links button:hover{opacity:.6}
@@ -199,6 +199,38 @@ section{position:relative}
 .svc-desc u{display:inline-block;margin-left:4px;color:#fff;text-underline-offset:3px}
 .svc.active .svc-prev{opacity:1;transform:rotate(8deg)}
 
+/* ---------- skills: a patch bay wiring each skill to the projects that used it ---------- */
+.sk{position:relative;background:#111;color:#fff;border-radius:18px;padding:clamp(22px,3.2vw,46px);display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(220px,310px);gap:26px clamp(40px,10vw,170px);overflow:hidden}
+.sk-wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.sk-wires path{fill:none;stroke-width:1.6;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;opacity:.9;animation:wire .6s var(--ease) forwards}
+.sk-wires circle{opacity:0;animation:fade .3s .35s forwards}
+@keyframes wire{to{stroke-dashoffset:0}}
+.sk-left,.sk-right{position:relative;z-index:1}
+.sk h3{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#7d7d7d;font-weight:700;margin:0 0 12px}
+.sk-grp{margin-bottom:26px}
+.sk-grp:last-child{margin-bottom:0}
+.sk-chips{display:flex;flex-wrap:wrap;gap:8px}
+.sk-chip{position:relative;display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 13px;border-radius:999px;background:#1c1c1c;border:1px solid #2e2e2e;
+  color:#e8e8e8;font-size:13.5px;font-weight:600;overflow:hidden;transition:background .25s,color .25s,border-color .25s,opacity .25s,transform .35s var(--ease)}
+.sk-chip::after{content:"";position:absolute;left:0;bottom:0;height:2px;width:calc(var(--w,0) * 100%);background:#fff;opacity:.5}
+.sk-chip small{font-size:10.5px;color:#8a8a8a;font-weight:700}
+.sk-chip[data-n="0"]{color:#8d8d8d}
+.sk-proj{display:flex;align-items:center;gap:10px;padding:6px 10px;margin:0 -10px;border-radius:8px;font-size:13.5px;font-weight:500;color:#d6d6d6;
+  transition:background .25s,opacity .25s,color .25s}
+.sk-proj i{width:9px;height:9px;border-radius:50%;background:var(--c);flex:none;transition:box-shadow .3s}
+.sk-proj small{margin-left:auto;font-size:10.5px;color:#777;font-weight:700}
+.sk.on .sk-chip:not(.hot),.sk.on .sk-proj:not(.hot){opacity:.26}
+.sk-chip.hot{background:#fff;color:#0a0909;border-color:#fff}
+.sk-chip.hot small{color:#666}
+.sk-chip.hot::after{background:#0a0909}
+.sk-chip.src{transform:scale(1.07)}
+.sk-proj.hot{background:#1e1e1e;color:#fff}
+.sk-proj.hot i{box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 28%,transparent)}
+.sk-hint{grid-column:1/-1;position:relative;z-index:1;padding-top:18px;border-top:1px solid #262626;font-size:14px;color:#9a9a9a;min-height:40px}
+.sk-hint b{color:#fff;font-weight:700}
+@media (max-width:860px){.sk{grid-template-columns:1fr}.sk-wires{display:none}}
+
 /* ---------- experience ---------- */
 .sec.on-dark{background:var(--dark);color:#fff}
 .xp-head{display:flex;justify-content:space-between;align-items:center;gap:20px}
@@ -340,6 +372,7 @@ section{position:relative}
       <div class="nav-links l-up" style="--d:.45s">
         <button data-to="work">Work <small id="n-work"></small></button>
         <button data-to="expertise">Expertise <small id="n-svc"></small></button>
+        <button data-to="skills">Skills</button>
         <button data-to="experience">Experience <small id="n-xp"></small></button>
         <button data-to="education">Education</button>
         <button data-to="contact">Contact</button>
@@ -381,6 +414,20 @@ section{position:relative}
       <h2 class="title" data-r><i>/</i>EXPERTISE</h2>
     </div>
     <ul class="svc-list" id="svc"></ul>
+  </section>
+
+  <!-- ================= SKILLS ================= -->
+  <section class="sec" id="skills" style="padding-top:clamp(60px,7vw,100px)">
+    <div class="head">
+      <span class="wm" aria-hidden="true">SKILLS</span>
+      <h2 class="title" data-r><i>/</i>SKILLS</h2>
+    </div>
+    <div class="sk" id="sk" data-r>
+      <svg class="sk-wires" id="sk-wires" aria-hidden="true"></svg>
+      <div class="sk-left" id="sk-left"></div>
+      <div class="sk-right"><h3>Projects</h3><div id="sk-projs"></div></div>
+      <p class="sk-hint" id="sk-hint" aria-live="polite"></p>
+    </div>
   </section>
 
   <!-- ================= EXPERIENCE ================= -->
@@ -849,6 +896,84 @@ $$('.xp-row[data-group]').forEach(r => {
 const pIn = $('.p-in');
 pIn.addEventListener('mousemove', e => { const r = pIn.getBoundingClientRect();
   pIn.style.setProperty('--mx', (e.clientX - r.left) + 'px'); pIn.style.setProperty('--my', (e.clientY - r.top) + 'px'); });
+
+// 6d. Skills patch bay. Each skill is matched against every project's stack, tags, skill keywords and
+//     specs, so the wiring is derived from the project pages rather than maintained by hand.
+const SKILLS = [
+  ['AI / LLM', [['RAG', /\bRAG\b|retrieval-augmented/i], ['Generative AI', /generative|\bGAN\b|DCGAN/i], ['Hybrid Search', /hybrid search|BM25/i], ['Reranking', /rerank/i],
+    ['LLM Agents', /agent|function calling|tool[- ]calling/i], ['Structured Extraction', /structured (extraction|output)|field extraction/i], ['Text-to-SQL', /text-to-sql/i],
+    ['LLM Evaluation', /llm evaluation|gold set|evaluation workflow/i], ['Semantic Caching', /semantic cach/i], ['Fine-tuning (QLoRA)', /fine-tun|qlora|unsloth/i], ['vLLM', /vllm/i],
+    ['Voice AI', /voice|\bSTT\b|\bTTS\b|\bVAD\b/i], ['OCR', /\bOCR\b/], ['Text Classification', /text classification|intent classif/i], ['NLP', /\bNLP\b|NLTK|TF-IDF/i],
+    ['Machine Learning', /machine learning|scikit|regress|random forest/i], ['Deep Learning', /deep learning|\bCNN\b|DCGAN|\bANN\b|neural/i]]],
+  ['Models & APIs', [['OpenAI', /openai|gpt-/i], ['Gemini', /gemini/i], ['Llama', /llama/i], ['Mistral', /mistral/i], ['Gemma', /gemma/i], ['Hugging Face', /hugging ?face/i]]],
+  ['Languages & Frameworks', [['Python', /python/i], ['SQL', /\bSQL\b/], ['TypeScript', /typescript/i], ['FastAPI', /fastapi/i], ['Node.js', /node\.?js/i], ['React.js', /react/i],
+    ['REST APIs', /\bREST\b/], ['WebSockets', /websocket/i], ['WebRTC', /webrtc/i], ['Flask', /flask/i], ['LangChain', /langchain/i], ['PyTorch', /pytorch/i],
+    ['TensorFlow / Keras', /tensorflow|keras/i], ['scikit-learn', /scikit|sklearn/i]]],
+  ['Cloud & DevOps', [['GCP (Pub/Sub)', /\bGCP\b|Pub\/Sub/i], ['AWS', /\bAWS\b/], ['Azure', /azure/i], ['Docker', /docker/i], ['Kubernetes', /kubernetes/i], ['Terraform', /terraform/i],
+    ['CI/CD', /CI\/CD|GitHub Actions/i]]],
+  ['Data & Vector Stores', [['PostgreSQL', /postgres/i], ['Redis', /redis/i], ['Pinecone', /pinecone/i], ['ChromaDB', /chroma/i], ['AstraDB', /astra/i]]],
+];
+(() => {
+  const sk = $('#sk'), wires = $('#sk-wires'), hint = $('#sk-hint'), idle = 'Hover a skill to see where it was used, or a project to see what it used.';
+  const blob = p => { const d = (window.DETAILS || {})[p.id];
+    return [p.title, p.stack, p.tags.join(' | '), d ? d.skills.join(' | ') : '', d ? d.specs.map(s => s.v).join(' | ') : ''].join(' | '); };
+  const blobs = DATA.projects.map(p => [p, blob(p)]);
+  const uses = {}, used = {};                      // skill -> project ids, project id -> skills
+  SKILLS.forEach(([, items]) => items.forEach(([name, re]) => {
+    uses[name] = blobs.filter(([, b]) => re.test(b)).map(([p]) => p.id);
+    uses[name].forEach(id => (used[id] = used[id] || []).push(name));
+  }));
+  const max = Math.max(...Object.values(uses).map(a => a.length));
+  $('#sk-left').innerHTML = SKILLS.map(([g, items]) => `<div class="sk-grp"><h3>${g}</h3><div class="sk-chips">${items.map(([n]) =>
+    `<button class="sk-chip" data-s="${n}" data-n="${uses[n].length}" style="--w:${(uses[n].length / max).toFixed(2)}">${n}${uses[n].length ? `<small>${uses[n].length}</small>` : ''}</button>`).join('')}</div></div>`).join('');
+  $('#sk-projs').innerHTML = DATA.projects.map(p =>
+    `<a class="sk-proj" data-p="${p.id}" href="#/project/${p.id}" style="--c:${p.art.color}"><i></i>${p.title}<small>${(used[p.id] || []).length}</small></a>`).join('');
+  hint.textContent = idle;
+
+  const chip = n => sk.querySelector(`.sk-chip[data-s="${CSS.escape(n)}"]`), proj = id => sk.querySelector(`.sk-proj[data-p="${id}"]`);
+  let cur = null, pinned = null, touched = false;
+  function clear(){ cur = null; sk.classList.remove('on'); $$('.hot,.src', sk).forEach(e => e.classList.remove('hot', 'src')); wires.innerHTML = ''; hint.textContent = idle; }
+  function activate(kind, key){
+    if (cur === kind + key) return;
+    clear(); cur = kind + key; sk.classList.add('on');
+    const chips = kind === 's' ? [key] : (used[key] || []), projs = kind === 's' ? uses[key] : [key];
+    chips.forEach(n => chip(n).classList.add('hot')); projs.forEach(id => proj(id).classList.add('hot'));
+    (kind === 's' ? chip(key) : proj(key)).classList.add('src');
+    if (kind === 's'){
+      const n = projs.length;
+      hint.innerHTML = n ? `<b>${key}</b> was used in ${n} project${n > 1 ? 's' : ''} here. Click a highlighted project to open it.` : `<b>${key}</b> is part of the toolkit; none of the projects on this page lists it.`;
+    } else {
+      const p = DATA.projects.find(x => x.id === key);
+      hint.innerHTML = `<b>${p.title}</b> draws on ${chips.length} of these skills.`;
+    }
+    if (getComputedStyle(wires).display === 'none') return;
+    const R = sk.getBoundingClientRect(); let i = 0, s = '';
+    chips.forEach(n => projs.forEach(id => {
+      const a = chip(n).getBoundingClientRect(), b = proj(id).getBoundingClientRect(), c = DATA.projects.find(x => x.id === id).art.color;
+      const x1 = a.right - R.left + 2, y1 = a.top + a.height / 2 - R.top, x2 = b.left - R.left - 4, y2 = b.top + b.height / 2 - R.top, dx = Math.max(50, (x2 - x1) * .5);
+      s += `<path pathLength="1" style="animation-delay:${Math.min(i++, 20) * 22}ms" stroke="${c}" d="M${x1} ${y1}C${x1 + dx} ${y1} ${x2 - dx} ${y2} ${x2} ${y2}"/>`
+         + (kind === 's' ? `<circle cx="${x2}" cy="${y2}" r="3" fill="${c}"/>` : `<circle cx="${x1}" cy="${y1}" r="3" fill="${c}"/>`);
+    }));
+    wires.innerHTML = s;
+  }
+  const target = e => { const c = e.target.closest('.sk-chip'), p = e.target.closest('.sk-proj'); return c ? ['s', c.dataset.s] : p ? ['p', p.dataset.p] : null; };
+  const over = e => { touched = true; const t = target(e); if (t) activate(...t); };
+  sk.addEventListener('mouseover', over); sk.addEventListener('focusin', over);
+  sk.addEventListener('mouseleave', () => pinned ? activate(...pinned) : clear());
+  sk.addEventListener('click', e => { const c = e.target.closest('.sk-chip'); if (!c) return; touched = true;
+    const same = pinned && pinned[1] === c.dataset.s; pinned = same ? null : ['s', c.dataset.s]; same ? clear() : activate(...pinned); });
+  addEventListener('resize', () => { const t = pinned; clear(); if (t) activate(...t); });
+
+  // Until someone interacts, cycle through the most-used skills while the panel is on screen.
+  if (!reduced){
+    const tour = Object.keys(uses).sort((a, b) => uses[b].length - uses[a].length).filter(n => uses[n].length < 12).slice(0, 8); let k = 0;
+    const timer = setInterval(() => {
+      if (touched) return clearInterval(timer);
+      const r = sk.getBoundingClientRect();
+      if (!sheetOpen && sk.classList.contains('in') && r.top < innerHeight * .7 && r.bottom > innerHeight * .3) activate('s', tour[k++ % tour.length]);
+    }, 2300);
+  }
+})();
 
 // 7. Experience rows: tilted preview that trails the cursor (rows without artwork show none).
 const fl = $('#float'), flIn = $('#float > div');
