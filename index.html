@@ -1,9 +1,766 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="robots" content="noindex, nofollow">
-<title></title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hamza Khan — AI Engineer</title>
+<meta name="description" content="Hamza Khan, AI Engineer. Production LLM and generative AI systems across healthcare, legal, and finance: RAG, LLM agents, fine-tuning, voice AI.">
+<style>
+/* Everything is local: font and portrait live in ./assets, no network requests. */
+@font-face{font-family:Manrope;src:url("assets/Manrope.ttf") format("truetype");font-weight:200 800;font-display:swap}
+:root{
+  --bg:#FDFDFD; --panel:#F5F5F5; --ink:#0A0909; --grey:#707070; --dark:#242424; --row:#2A2A2A;
+  --line:rgba(10,9,9,.12); --ease:cubic-bezier(.22,1,.36,1);
+  --pad:clamp(20px,5.6vw,92px);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:auto}
+body{font-family:Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);
+  -webkit-font-smoothing:antialiased;overflow-x:hidden;line-height:1.5}
+body.locked{overflow:hidden}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+ul{list-style:none}
+svg.i{width:1em;height:1em;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+
+/* ---------- pills ---------- */
+.pill{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 16px;border-radius:999px;font-size:13.5px;font-weight:600;
+  background:#fff;border:1px solid rgba(10,9,9,.08);white-space:nowrap;transition:transform .35s var(--ease),background .25s,color .25s,box-shadow .25s}
+.pill:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(0,0,0,.08)}
+.pill.dark{background:var(--ink);color:#fff;border-color:var(--ink);box-shadow:0 6px 14px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.18)}
+.pill.status{box-shadow:0 10px 24px rgba(0,0,0,.08);border-color:transparent;cursor:default}
+.pill.status:hover{transform:none}
+.dot{width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 0 rgba(34,197,94,.5);animation:pulse 2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 7px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;height:32px;padding:0 13px;border-radius:999px;background:#fff;border:1px solid rgba(10,9,9,.08);font-size:13px;font-weight:600}
+
+/* ---------- reveal system ---------- */
+.js [data-r]{opacity:0;transform:translateY(40px);transition:opacity .8s var(--ease) var(--d,0s),transform .8s var(--ease) var(--d,0s),filter .8s var(--ease) var(--d,0s)}
+.js [data-r="left"]{transform:translateX(-46px);filter:blur(6px)}
+.js [data-r].in{opacity:1;transform:none;filter:none}
+
+/* ---------- home wrapper ---------- */
+#home{transition:transform .9s var(--ease),filter .9s var(--ease);transform-origin:50% 40vh}
+#home.behind{transform:scale(.965);filter:brightness(.9)}
+
+/* ---------- hero ---------- */
+.hero{position:relative;height:100vh;min-height:640px;max-height:1100px;overflow:hidden;background:var(--bg);padding:0 var(--pad)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:28px 0;position:relative;z-index:5}
+.nav-links{display:flex;gap:clamp(24px,6vw,96px)}
+.nav-links button{font-size:14px;font-weight:600;display:flex;gap:6px;align-items:baseline}
+.nav-links small{font-size:10.5px;color:#a3a3a3;font-weight:500}
+.nav-links button:hover{opacity:.6}
+.name{display:block;width:max-content;margin:clamp(18px,5vh,56px) auto 0;font-weight:800;line-height:.9;letter-spacing:.035em;white-space:nowrap;
+  font-size:11vw;text-transform:uppercase;position:relative;z-index:1}
+.name .out{color:var(--bg);-webkit-text-stroke:.026em var(--ink);paint-order:stroke fill}
+.portrait{position:absolute;left:50%;bottom:0;z-index:2;height:var(--ph,62vh);transform:translateX(-50%);pointer-events:none}
+.portrait img{display:block;height:100%;width:auto;max-width:none}
+.hero-info{position:absolute;left:calc(var(--pad) + 1.4vw);bottom:13%;z-index:3;max-width:250px}
+.hero-info h2{font-size:clamp(22px,2.1vw,30px);font-weight:700;letter-spacing:-.01em;overflow:hidden}
+.hero-info h2 span{display:block}
+.hero-info p{color:var(--grey);font-size:14.5px;margin:10px 0 22px}
+.hero-social{position:absolute;right:calc(var(--pad) + 3vw);bottom:5%;z-index:3;display:flex;flex-direction:column;gap:14px;align-items:flex-start}
+.hero-social .pill svg{font-size:15px}
+/* load sequence */
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+@keyframes maskUp{from{transform:translateY(105%)}to{transform:none}}
+@keyframes rise{0%{opacity:0;transform:translateY(60px)}35%{opacity:.4}100%{opacity:1;transform:none}}
+.js .l-fade{opacity:0;animation:fade 1.2s ease forwards;animation-delay:var(--d,0s)}
+.js .l-up{opacity:0;animation:fadeUp .7s var(--ease) forwards;animation-delay:var(--d,0s)}
+.js .l-mask{animation:maskUp .7s var(--ease) both;animation-delay:var(--d,0s)}
+.js .l-rise{opacity:0;animation:rise 1.5s var(--ease) forwards;animation-delay:var(--d,0s)}
+
+/* ---------- sections ---------- */
+section{position:relative}
+.sec{background:var(--panel);padding:clamp(80px,10vw,130px) var(--pad);overflow:hidden}
+.head{position:relative;margin-bottom:clamp(36px,5vw,64px)}
+.head.center{text-align:center}
+.title{position:relative;z-index:1;font-size:clamp(32px,4.3vw,60px);font-weight:600;letter-spacing:-.015em;text-transform:uppercase;line-height:1.05}
+.title i{font-style:normal;font-weight:400;margin-right:.04em}
+.title .w{display:inline-block}
+.wm{position:absolute;left:0;top:-.62em;font-size:clamp(64px,11.5vw,176px);font-weight:700;letter-spacing:.09em;line-height:1;color:rgba(10,9,9,.04);
+  white-space:nowrap;pointer-events:none;user-select:none;will-change:transform}
+.head.center .wm{left:50%;margin-left:-3.6em;width:7.2em;text-align:center}
+.on-dark .wm{color:rgba(255,255,255,.045)}
+
+/* ---------- work ---------- */
+.narrow{width:min(100%,1100px);margin-inline:auto}
+.work-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px}
+.tabs{display:flex;gap:22px}
+.tabs button{font-size:14px;font-weight:500;color:var(--grey);transition:color .2s}
+.tabs button[aria-pressed="true"]{color:var(--ink);font-weight:700}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(22px,3.6vw,54px) clamp(18px,3.6vw,54px)}
+.card.hide{display:none}
+.card-in{display:block;background:#F9F9F9;padding:5px 5px 26px;box-shadow:0 18px 40px rgba(0,0,0,.07);transition:transform .5s var(--ease),box-shadow .5s var(--ease)}
+.card-in:hover{transform:translateY(-6px);box-shadow:0 28px 54px rgba(0,0,0,.1)}
+.thumb{position:relative;aspect-ratio:64/45;overflow:hidden;background:#111}
+.thumb>svg,.thumb>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:transform .9s var(--ease)}
+.card-in:hover .thumb>svg,.card-in:hover .thumb>img{transform:scale(1.045)}
+.badge{position:absolute;left:12px;top:12px;z-index:2;background:#fff;border-radius:999px;padding:5px 11px;font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.go{position:absolute;left:50%;top:50%;z-index:2;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;background:#fff;display:grid;place-items:center;
+  font-size:20px;box-shadow:0 10px 26px rgba(0,0,0,.3);opacity:0;transform:scale(.4);transition:opacity .35s,transform .5s var(--ease)}
+.card-in:hover .go,.card-in:focus-visible .go{opacity:1;transform:none}
+.card h3{font-size:clamp(18px,1.75vw,25px);font-weight:500;line-height:1.35;margin:18px 12px 16px;max-width:17em;letter-spacing:-.01em}
+.card .chips{margin:0 12px}
+
+/* ---------- expertise rows ---------- */
+.svc-list{position:relative}
+.svc{position:relative}
+.svc-in{position:relative;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:30px 18px;border-bottom:1px solid var(--line);
+  border-radius:0;cursor:pointer;transition:background .45s var(--ease),color .35s,padding .5s var(--ease),border-color .3s,border-radius .3s}
+.svc-text{min-width:0}
+.roll{position:relative;display:block;overflow:hidden;font-size:clamp(26px,3.7vw,54px);font-weight:500;letter-spacing:-.02em;line-height:1.2;text-transform:uppercase}
+.roll span{display:block;transition:transform .6s var(--ease)}
+.roll span+span{position:absolute;left:0;top:0;transform:translateY(-105%)}
+.svc-desc{display:grid;grid-template-rows:0fr;transition:grid-template-rows .5s var(--ease)}
+.svc-desc p{overflow:hidden;min-height:0;max-width:34em;font-size:14.5px;color:rgba(255,255,255,.72);opacity:0;transform:translateY(14px);transition:opacity .4s,transform .5s var(--ease)}
+.svc-ico{position:relative;width:26px;height:26px;flex:none;font-size:26px}
+.svc-ico svg{position:absolute;inset:0;transition:opacity .3s,transform .5s var(--ease)}
+.svc-ico svg+svg{opacity:0;transform:rotate(-90deg) scale(.5)}
+.svc-prev{position:absolute;right:13%;top:-38px;width:clamp(130px,17vw,236px);aspect-ratio:64/45;padding:6px;background:#fff;border-radius:4px;
+  box-shadow:0 18px 40px rgba(0,0,0,.28);opacity:0;transform:translateY(36px) scale(.7);transform-origin:50% 80%;pointer-events:none;z-index:3;
+  transition:opacity .3s,transform .6s var(--ease)}
+.svc-prev svg,.svc-prev img{display:block;width:100%;height:100%;object-fit:contain}
+.svc.active{z-index:2}
+.svc.active .svc-in{background:var(--row);color:#fff;border-color:transparent;border-radius:6px;padding-block:38px 30px}
+.svc.active .roll span:first-child{transform:translateY(105%)}
+.svc.active .roll span+span{transform:none}
+.svc.active .svc-desc{grid-template-rows:1fr}
+.svc.active .svc-desc p{opacity:1;transform:none;transition-delay:.12s;padding-top:10px}
+.svc.active .svc-ico svg:first-child{opacity:0;transform:rotate(90deg) scale(.5)}
+.svc.active .svc-ico svg+svg{opacity:1;transform:none}
+.svc.active .svc-prev{opacity:1;transform:rotate(8deg)}
+
+/* ---------- experience ---------- */
+.sec.on-dark{background:var(--dark);color:#fff}
+.xp-head{display:flex;justify-content:space-between;align-items:center;gap:20px}
+.xp-head>#years{position:relative;z-index:1;font-size:15px;font-weight:500;color:#d6d6d6}
+.xp-row{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:24px 12px;border-bottom:1px solid rgba(255,255,255,.1);transition:background .3s,padding .4s var(--ease)}
+.xp-row:hover{background:rgba(255,255,255,.03);padding-inline:20px}
+.xp-row b{display:block;font-size:17px;font-weight:600}
+.xp-row em{display:block;font-style:normal;color:#9b9b9b;font-size:16px;margin-top:6px}
+.xp-row time{color:#9b9b9b;font-size:15.5px;white-space:nowrap}
+#float{position:fixed;left:0;top:0;z-index:40;width:clamp(150px,19vw,250px);aspect-ratio:64/45;pointer-events:none;will-change:transform}
+#float>div{width:100%;height:100%;background:#8d8d8d;padding:6px;box-shadow:0 20px 44px rgba(0,0,0,.45);opacity:0;transform:scale(.5);transition:opacity .3s,transform .5s var(--ease)}
+#float.on>div{opacity:1;transform:none}
+#float svg,#float img{display:block;width:100%;height:100%;object-fit:contain}
+
+/* ---------- contact ---------- */
+.cta{position:relative;text-align:center;padding:clamp(110px,14vw,190px) var(--pad) 64px;overflow:hidden;
+  background:linear-gradient(rgba(255,255,255,.74),rgba(255,255,255,.74)),
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1600' height='900'%3E%3Cfilter id='c' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.004 .009' numOctaves='5' seed='11'/%3E%3CfeColorMatrix values='1.5 0 0 0 -.05 1.5 0 0 0 -.05 1.5 0 0 0 -.05 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='1600' height='900' filter='url(%23c)'/%3E%3C/svg%3E") center/cover #e9e9e9}
+.cta::before{content:"";position:absolute;left:0;right:0;top:0;height:70px;background:linear-gradient(#f3f3f3,rgba(243,243,243,.55));border-bottom:1px solid rgba(255,255,255,.7)}
+.cta h2{font-size:clamp(34px,5.4vw,74px);font-weight:700;letter-spacing:-.02em;line-height:1.05;margin:26px 0 18px}
+.cta p{max-width:34em;margin:0 auto 30px;color:var(--grey);font-size:clamp(15px,1.25vw,18px)}
+.cta .pill.dark{height:46px;padding:0 22px;border:3px solid #3a3a3a}
+.foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px;width:min(100%,1140px);margin:clamp(70px,9vw,130px) auto 0}
+.foot .pill svg{font-size:15px}
+.me{padding-left:5px}
+.me img{width:28px;height:28px;border-radius:50%;object-fit:cover;object-position:50% 8%;background:#d4d4d4;display:block}
+
+/* ---------- project sheet ---------- */
+#sheet{position:fixed;inset:0;z-index:50;overflow-y:auto;overflow-x:hidden;background:#F4F4F4;visibility:hidden;transform:translateY(102%);
+  border-radius:22px 22px 0 0;box-shadow:0 -30px 80px rgba(0,0,0,.25);
+  transition:transform .95s var(--ease),border-radius .6s .5s,visibility 0s .95s}
+#sheet.open{visibility:visible;transform:none;border-radius:0;transition:transform .95s var(--ease),border-radius .6s .5s,visibility 0s}
+.sheet-bg,.sweep{position:sticky;top:0;height:100vh;margin-bottom:-100vh;pointer-events:none;overflow:hidden}
+.sheet-bg{background:linear-gradient(118deg,transparent 0 16%,rgba(255,255,255,.75) 27%,transparent 38%,transparent 52%,rgba(255,255,255,.65) 63%,transparent 74%)}
+.sweep::before{content:"";position:absolute;top:-20%;bottom:-20%;left:0;width:55%;transform:translateX(-160%) skewX(-28deg);
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.95) 45%,rgba(255,255,255,.95) 55%,transparent)}
+#sheet.ready .sweep::before{animation:sweep 1.3s var(--ease) .1s both}
+@keyframes sweep{to{transform:translateX(330%) skewX(-28deg)}}
+.sheet-c{position:relative;z-index:1}
+.sheet-top{display:flex;justify-content:space-between;align-items:center;padding:34px var(--pad) 0}
+.pd-head{display:flex;justify-content:space-between;gap:40px;padding:clamp(48px,7vw,92px) calc(var(--pad) + 5vw) clamp(48px,7vw,90px)}
+.pd-left{max-width:660px}
+.pd-title{margin:22px 0 18px;font-size:clamp(36px,4.2vw,62px);font-weight:600;letter-spacing:-.02em;line-height:1.15}
+.pd-title .wd{display:inline-block;white-space:nowrap;overflow:hidden;vertical-align:bottom;padding-bottom:.08em}
+.pd-title .ch{display:inline-block;opacity:0;transform:translateY(70%);transition:opacity .5s,transform .6s var(--ease)}
+#sheet.ready .pd-title .ch{opacity:1;transform:none}
+.pd-title small{display:inline-block;margin-left:14px;font-size:clamp(15px,1.3vw,19px);font-weight:500;color:var(--grey);letter-spacing:0}
+.pd-left p{color:#4d4d4d;font-size:15px;max-width:34em}
+.pd-btns{display:flex;gap:10px;margin-top:28px}
+.pd-btns .pill{height:44px;padding:0 20px}
+.pd-meta{text-align:right;display:grid;gap:26px;align-content:start;max-width:300px}
+.pd-meta dt{font-size:13px;color:#b9b9b9;margin-bottom:8px}
+.pd-meta dd{font-size:clamp(18px,1.7vw,24px);font-weight:500;color:#555}
+.pd-meta dd.sm{font-size:15.5px;line-height:1.55}
+.st{opacity:0;transform:translateY(22px);transition:opacity .7s var(--ease) var(--d,0s),transform .7s var(--ease) var(--d,0s)}
+#sheet.ready .st{opacity:1;transform:none}
+.pd-body{width:min(100% - 2*var(--pad),1180px);margin-inline:auto;display:grid;gap:clamp(28px,4vw,56px)}
+.frame{padding:clamp(10px,1.6vw,26px);border:1px solid rgba(10,9,9,.09);border-radius:14px;background:rgba(246,246,246,.6)}
+.frame svg,.frame img{display:block;width:100%;height:auto}
+.quote{width:min(100%,960px);margin-inline:auto;padding:clamp(20px,2.4vw,34px);border:1px solid rgba(10,9,9,.09);border-radius:14px;background:rgba(250,250,250,.7);
+  font-size:clamp(17px,1.75vw,24px);font-weight:500;line-height:1.5}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.steps div{background:#fff;padding:26px 22px 30px;border-radius:6px}
+.steps b{display:block;font-size:13px;color:#b0b0b0;font-weight:600;margin-bottom:34px}
+.steps p{font-size:16px;font-weight:500;line-height:1.5}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1px;background:#2c2c2c;border-radius:6px;overflow:hidden}
+.stats div{background:#141414;color:#fff;padding:clamp(28px,4vw,56px) clamp(22px,3vw,44px)}
+.stats strong{display:block;font-size:clamp(38px,5vw,72px);font-weight:700;letter-spacing:-.03em;line-height:1.05}
+.stats span{display:block;margin-top:14px;color:#a0a0a0;font-size:15.5px}
+.dash{border:0;border-top:1px dashed rgba(10,9,9,.18);margin:clamp(70px,9vw,130px) 0 clamp(60px,7vw,96px)}
+.more{padding:0 var(--pad) clamp(80px,10vw,130px)}
+
+/* ---------- responsive ---------- */
+@media (max-width:860px){
+  .nav-links{display:none}
+  .hero{height:auto;min-height:0;max-height:none;display:flex;flex-direction:column;padding-bottom:0}
+  .name{margin-top:26px}
+  .hero-info,.hero-social{position:static;max-width:none}
+  .hero-info{order:1;margin-top:28px}
+  .hero-social{order:2;flex-direction:row;flex-wrap:wrap;margin-top:22px}
+  .portrait{order:3;position:static;transform:none;height:auto;width:min(92vw,520px);margin:26px auto 0}
+  .portrait img{width:100%;height:auto}
+  .grid{grid-template-columns:1fr}
+  .work-bar{flex-direction:column;align-items:flex-start;gap:16px}
+  .svc-prev{right:56px;top:-30px}
+  .xp-row{flex-direction:column;align-items:flex-start;gap:8px}
+  .pd-head{flex-direction:column;padding-inline:var(--pad)}
+  .pd-meta{text-align:left}
+  .foot{justify-content:center}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important;transition-delay:0s!important}
+}
+</style>
 </head>
-<body></body>
+<body>
+
+<!-- icon sprite -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M6 18 18 6M8 6h10v10"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M20 12H4M10 6l-6 6 6 6"/></symbol>
+  <symbol id="i-linkedin" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="2.5"/><path d="M8 10.5V17M8 7.4v.2M12 17v-6.5M12 13.5c0-4 5-4 5 0V17"/></symbol>
+  <symbol id="i-github" viewBox="0 0 24 24"><path d="M9 19c-4 1.4-4-2-6-2.5M15 21v-3.4c0-1 .1-1.6-.6-2.3 2.7-.3 5.6-1.3 5.6-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1-.3-3.4 1.3a11.6 11.6 0 0 0-6 0C6.800 2.600 5.800 2.900 5.800 2.900a4.200 4.200 0 0 0-.1 3.200A4.600 4.600 0 0 0 4.400 9.300c0 4.600 2.900 5.700 5.600 6-.7.700-.700 1.400-.600 2.300V21"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/></symbol>
+</svg>
+
+<div id="home">
+  <!-- ================= HERO ================= -->
+  <section class="hero" id="top">
+    <nav class="nav">
+      <span class="pill status l-up" style="--d:.35s"><span class="dot"></span><span data-status></span></span>
+      <div class="nav-links l-up" style="--d:.45s">
+        <button data-to="work">Work <small id="n-work"></small></button>
+        <button data-to="expertise">Expertise <small id="n-svc"></small></button>
+        <button data-to="experience">Experience <small id="n-xp"></small></button>
+        <button data-to="contact">Contact</button>
+      </div>
+      <button class="pill dark l-up" style="--d:.55s" data-to="contact">Let's Talk <svg class="i"><use href="#i-arrow"/></svg></button>
+    </nav>
+
+    <h1 class="name l-fade" style="--d:.3s" id="name"></h1>
+
+    <div class="portrait" aria-hidden="true"><img class="l-rise" style="--d:1.5s" src="assets/portrait.png" alt=""></div>
+
+    <div class="hero-info">
+      <h2><span class="l-mask" style="--d:.95s" id="role"></span></h2>
+      <p class="l-up" style="--d:1.05s" id="pitch"></p>
+      <button class="pill dark l-up" style="--d:1.15s" data-to="contact">Let's collaborate <svg class="i"><use href="#i-arrow"/></svg></button>
+    </div>
+    <div class="hero-social" id="hero-social"></div>
+  </section>
+
+  <!-- ================= SELECTED WORK ================= -->
+  <section class="sec" id="work">
+    <div class="narrow">
+      <div class="head center">
+        <span class="wm" aria-hidden="true">PORTFOLIO</span>
+        <h2 class="title"><span class="w" data-r><i>/</i>SELECTED</span> <span class="w" data-r style="--d:.14s">WORK</span></h2>
+      </div>
+      <div class="work-bar" data-r style="--d:.2s">
+        <div class="tabs" id="tabs"></div>
+        <a class="pill" id="more-link" target="_blank" rel="noopener">More on LinkedIn <svg class="i"><use href="#i-arrow"/></svg></a>
+      </div>
+      <div class="grid" id="grid"></div>
+    </div>
+  </section>
+
+  <!-- ================= EXPERTISE ================= -->
+  <section class="sec" id="expertise" style="padding-top:clamp(60px,7vw,100px)">
+    <div class="head">
+      <span class="wm" aria-hidden="true">EXPERTISE</span>
+      <h2 class="title" data-r><i>/</i>EXPERTISE</h2>
+    </div>
+    <ul class="svc-list" id="svc"></ul>
+  </section>
+
+  <!-- ================= EXPERIENCE ================= -->
+  <section class="sec on-dark" id="experience">
+    <div class="head xp-head">
+      <span class="wm" aria-hidden="true">EXPERIENCE</span>
+      <h2 class="title" data-r><i>/</i>EXPERIENCE</h2>
+      <span data-r style="--d:.1s" id="years"></span>
+    </div>
+    <ul id="xp"></ul>
+  </section>
+
+  <!-- ================= CONTACT ================= -->
+  <section class="cta" id="contact"></section>
+</div>
+
+<!-- cursor-following preview for the experience rows -->
+<div id="float" aria-hidden="true"><div></div></div>
+
+<!-- project detail page (slides up as a sheet) -->
+<div id="sheet" aria-hidden="true"></div>
+
+<script>
+/* =====================================================================
+   CONTENT — taken from the resume. Everything on the page renders from here.
+   ===================================================================== */
+const DATA = {
+  first: 'Hamza', last: 'Khan',
+  role: 'AI Engineer',
+  pitch: 'Building production LLM and generative AI systems across healthcare, legal, and finance.',
+  status: 'New Delhi, India · Remote',
+  email: 'hjskhan47@gmail.com',
+  years: '3 years of experience', yearsShort: '3y',
+  socials: [
+    {label:'LinkedIn', icon:'linkedin', href:'https://linkedin.com/in/hjskhan'},
+    {label:'GitHub', icon:'github', href:'https://github.com/hjskhan'},
+    {label:'Email', icon:'mail', href:'mailto:hjskhan47@gmail.com'},
+  ],
+  groups: [{id:'mpiriq', label:'MPIRIQ'}, {id:'gravitas', label:'Gravitas AI'}, {id:'oss', label:'Open Source'}],
+  projects: [
+    {id:'trial', name:'Trial Matching', title:'Clinical-Trial Matching Engine', group:'mpiriq', domain:'Healthcare', tags:['LLM Function Calling','MPIRIQ'],
+     art:{metric:'~80%', cap:'less screening effort', motif:'match', color:'#34d399'},
+     desc:'an engine that parses trial eligibility criteria into inclusion and exclusion rules and matches them against patient data, with every decision linked to source evidence.',
+     stack:'Python, FastAPI, PostgreSQL, LLM function calling',
+     quote:'Criteria that map to a column and an operator, like age, diagnoses and labs, run as deterministic SQL. Only free text reaches the LLM.',
+     steps:['Eligibility criteria are parsed into inclusion and exclusion rules via LLM function calling.','Structured criteria run as deterministic SQL; only free text reaches the LLM.','Criteria groups are scored separately.','Every decision links back to its source evidence.'],
+     results:[{v:'~80%', k:'less screening effort'}, {v:'2.7×', k:'cheaper matching after the hybrid SQL + LLM redesign'}]},
+    {id:'cohort', name:'Cohort Queries', title:'Cohort Query Platform', group:'mpiriq', domain:'Healthcare', tags:['Text-to-SQL','MPIRIQ'],
+     art:{metric:'0→1', cap:'cohorts in minutes, not hours', motif:'sql', color:'#60a5fa'},
+     desc:"a platform, taken from zero to one, that turns clinicians' plain-language criteria into validated PostgreSQL queries.",
+     stack:'Python, FastAPI, React, PostgreSQL',
+     quote:'Clinicians describe a cohort in plain language; the platform turns it into a validated PostgreSQL query.',
+     steps:['Clinicians write their criteria in plain language.','The criteria are turned into validated PostgreSQL queries.','Scheduling and a review workflow sit on top of a purpose-built data model.'],
+     results:[{v:'0→1', k:'owned from the data model to the review workflow'}, {v:'Hours → minutes', k:'cohort creation time'}]},
+    {id:'docs', name:'Document Extraction', title:'Clinical Document Extraction Pipeline', group:'mpiriq', domain:'Healthcare', tags:['Structured Extraction','MPIRIQ'],
+     art:{metric:'~5×', cap:'extraction throughput', motif:'docs', color:'#fbbf24'},
+     desc:'a pipeline that pulls structured fields out of clinical PDFs and links every field to highlighted source text for clinician review.',
+     stack:'Python, async LLM batching, page classification',
+     quote:'Each page goes to the prompt written for it, and each extracted field points back to the text it came from.',
+     steps:['A page classifier routes each PDF page to the right prompt.','LLM calls run in async batches with retry and backoff.','Every extracted field links to highlighted source text.','Clinicians review the result against the source.'],
+     results:[{v:'~5×', k:'throughput'}, {v:'~50%', k:'fewer failures'}]},
+    {id:'icmr', name:'ICMR Chatbot', title:'ICMR Medical Research Chatbot', group:'gravitas', domain:'Healthcare', tags:['RAG','Gravitas AI'],
+     art:{metric:'97%', cap:'answer accuracy, up from 65%', motif:'bars', color:'#f472b6'},
+     desc:'a retrieval-augmented chatbot for the Indian Council of Medical Research, reworked for accuracy and speed.',
+     stack:'Python, RAG, reranking, Redis',
+     quote:'Accuracy on a fixed question set rose from 65% to 97% after reworking chunking, adding metadata filters and reranking, and grounding answers in retrieved text.',
+     steps:['Chunking was reworked.','Metadata filters and reranking were added to retrieval.','Answers are grounded in the retrieved text.','Redis caching cut the average response time.'],
+     results:[{v:'65% → 97%', k:'answer accuracy on a fixed question set'}, {v:'12s → 5s', k:'average response time'}]},
+    {id:'voice', name:'Voice Bot', title:'Real-Time Voice Bot', group:'gravitas', domain:'Voice AI', tags:['Voice AI','Gravitas AI'],
+     art:{metric:'~1s', cap:'voice response latency', motif:'wave', color:'#a78bfa'},
+     desc:'a real-time voice bot for client campaigns and FAQs, built on AWS.',
+     stack:'AWS, WebRTC, WebSockets, VAD, STT, TTS',
+     quote:'Speech starts before the answer is complete, which keeps latency at around one second.',
+     steps:['Audio arrives over WebRTC.','VAD detects the end of each turn.','STT, LLM and TTS are streamed over WebSockets.','Speech starts before the full answer is ready.'],
+     results:[{v:'~1s', k:'response latency'}]},
+    {id:'legal', name:'Legal Research', title:'Legal Research Chatbot', group:'gravitas', domain:'Legal', tags:['Hybrid Search','Gravitas AI'],
+     art:{metric:'50K+', cap:'documents searchable', motif:'search', color:'#fb923c'},
+     desc:"a multi-step legal research chatbot over more than 50,000 documents, integrated into the client's systems.",
+     stack:'Python, BM25 + vector search, reranking',
+     quote:'Hybrid search and reranking find the passages; every answer cites them.',
+     steps:['Hybrid search combines BM25 with vector retrieval.','Results are reranked.','Answers are citation-backed.',"The chatbot is integrated into the client's systems."],
+     results:[{v:'50,000+', k:'documents searched'}, {v:'15s → 5s', k:'search latency'}]},
+
+    /* ---- open-source projects (github.com/hjskhan); screenshots live in assets/projects ---- */
+    {id:'dcgan', name:'Anime DCGAN', title:'DCGAN Anime Face Generation', group:'oss', domain:'GenAI', tags:['PyTorch','GitHub'],
+     art:{metric:'64×64', cap:'anime faces generated by a DCGAN', motif:'grid', color:'#f472b6'}, repo:'https://github.com/hjskhan/DCGAN_ANIME_GenAI',
+     desc:'a DCGAN trained on an anime face dataset from Kaggle and served as an image-generation API on Azure.',
+     stack:'PyTorch, PyTorch Ignite, FastAPI, Docker, GitHub Actions, Azure',
+     quote:'Architecture and hyperparameters are based on the original DCGAN paper; the model was evaluated with Fréchet Inception Distance and Inception Score.',
+     steps:['A generator maps a 100-dimensional latent vector to a 3×64×64 image.','A discriminator scores real against generated images.','Training ran for 50 epochs on Kaggle Tesla T4 GPUs.','The model is served with FastAPI and deployed to Azure with Docker and GitHub Actions.'],
+     shots:['Real_Fake_50_Epoch.png','FID_IS_50_epoch.png','loss_plot_epoch_50.png','azure-11.png']},
+    {id:'pdfquery', name:'PDF Query', title:'Document Query Chatbot', group:'oss', domain:'RAG', tags:['LangChain','GitHub'],
+     art:{metric:'PDF', cap:'ask questions of any document', motif:'docs', color:'#60a5fa'}, repo:'https://github.com/hjskhan/PDF_Query_LLM_Project',
+     desc:'a Streamlit app that answers questions about uploaded PDF files using an LLM and vector search.',
+     stack:'LangChain, OpenAI, AstraDB (Cassandra), PyPDF2, Streamlit',
+     quote:'Upload a PDF, ask a question, and the answer is drawn from the most relevant chunks of the document.',
+     steps:['PyPDF2 extracts the text from the uploaded PDF.','LangChain splits it into overlapping chunks.','OpenAI embeddings are stored in AstraDB.','Queries retrieve the relevant chunks and the LLM answers from them.'],
+     shots:['pdf-query-0.png','pdf-query-1.png','pdf-query-2.png']},
+    {id:'ragbot', name:'RAG Chatbot', title:'LLM RAG Chatbot', group:'oss', domain:'RAG', tags:['GPT-4o','GitHub'],
+     art:{metric:'RAG', cap:'GPT-4o answers from AstraDB retrieval', motif:'search', color:'#2dd4bf'}, repo:'https://github.com/hjskhan/llm_popup_chatbot',
+     desc:'a conversational assistant that retrieves relevant documents before generating each response.',
+     stack:'Flask, LangChain, OpenAI GPT-4o, AstraDB',
+     quote:'Relevant documents are fetched from AstraDB before the model writes a response.',
+     steps:['A Flask API receives the message.','LangChain retrieves relevant documents from AstraDB.','GPT-4o generates a context-aware response.']},
+    {id:'books', name:'Book Recommender', title:'Book Recommendation System', group:'oss', domain:'NLP', tags:['TF-IDF','GitHub'],
+     art:{metric:'TF-IDF', cap:'books ranked by cosine similarity', motif:'rank', color:'#fbbf24'}, repo:'https://github.com/hjskhan/BookRecommendSystem',
+     desc:'a web app that recommends books from a title or a free-text query, built on an Amazon books dataset.',
+     stack:'Python, NLTK, scikit-learn, Pandas',
+     quote:'Each book is represented by its title, authors, publisher and categories, and recommendations are ranked by cosine similarity.',
+     steps:['Book data is cleaned; duplicates and books with few ratings are filtered out.','Text is tokenised, lemmatised and stripped of stopwords.','Bag-of-Words and TF-IDF representations are generated.','Cosine similarity ranks the recommendations.'],
+     shots:['brs01.png','brs03.png']},
+    {id:'emotion', name:'Emotion Recognition', title:'Human Emotion Prediction', group:'oss', domain:'Computer Vision', tags:['CNN','GitHub'],
+     art:{metric:'CNN', cap:'happy or sad, from a face image', motif:'layers', color:'#a78bfa'}, repo:'https://github.com/hjskhan/ImageSentimentPredictionDeploy',
+     desc:'a convolutional neural network that classifies a face image as happy or sad, with a web app for uploads.',
+     stack:'TensorFlow, Keras',
+     quote:'Trained on the Happy and Sad categories of the FER dataset of 48×48 greyscale face images.',
+     steps:['The FER dataset is filtered to the Happy and Sad categories.','A CNN with stacked convolution, batch-normalisation, pooling and dropout layers is trained.','The web app takes an uploaded image and returns the predicted emotion.'],
+     shots:['CV01.png','CV03.png','CV04.png']},
+    {id:'ipl', name:'IPL Predictor', title:'IPL Winner Prediction', group:'oss', domain:'Classification', tags:['ANN','GitHub'],
+     art:{metric:'ANN', cap:'match outcome from the live situation', motif:'net', color:'#34d399'}, repo:'https://github.com/hjskhan/IPL_WinPredictor',
+     desc:'a classifier that predicts the outcome of an IPL cricket match from the current match situation.',
+     stack:'Python, ANN, Pandas',
+     quote:'Features such as current run rate, target, balls left and wickets left are engineered from ball-by-ball data.',
+     steps:['Match and delivery data from previous IPL seasons is cleaned and team names are normalised.','Cumulative runs, run rate, balls left and wickets left are computed per ball.','An ANN with 2048 nodes and dropout is trained.','A web app predicts the outcome for a given match situation.'],
+     shots:['IPL03.png','IPL04.png']},
+    {id:'rent', name:'House Rent', title:'House Rent Prediction', group:'oss', domain:'Regression', tags:['ML Pipeline','GitHub'],
+     art:{metric:'6', cap:'regression models compared', motif:'scatter', color:'#fb923c'}, repo:'https://github.com/hjskhan/HouseRentDeploy',
+     desc:'a regression pipeline for predicting house rent, structured as separate stages from data ingestion to a prediction app.',
+     stack:'Python, modular ML pipeline',
+     quote:'Several regressors, from linear regression to gradient boosting, were compared before tuning the final model.',
+     steps:['Data ingestion and transformation.','Feature selection.','Model training and hyperparameter tuning.','A prediction app serves the tuned model.'],
+     shots:['hr01.png','hr02.png']},
+  ],
+  expertise: [
+    {name:'RAG & Hybrid Search', desc:'Hybrid search (BM25 + vector), reranking, metadata filters, semantic caching, and citation-backed answers over large document sets.', art:'legal'},
+    {name:'LLM Agents & Extraction', desc:'Tool-calling agents, structured extraction, and text-to-SQL, with low-confidence cases routed to human review.', art:'trial'},
+    {name:'Fine-tuning & Evaluation', desc:'QLoRA fine-tuning of Llama, Mistral, and Gemma; versioned prompts and hand-labelled gold sets scored for precision and recall.', art:'icmr'},
+    {name:'Voice AI', desc:'Real-time voice bots with WebRTC, VAD, and streamed STT, LLM, and TTS.', art:'voice'},
+    {name:'Full-Stack & Cloud', desc:'FastAPI and React products on GCP and AWS, with Docker, Kubernetes, Terraform, and CI/CD.', art:'cohort'},
+    {name:'ML & Deep Learning', desc:'GANs, CNNs, recommendation systems, and classification and regression models with PyTorch, TensorFlow, and scikit-learn.', art:'dcgan'},
+  ],
+  experience: [
+    {co:'MPIRIQ', role:'AI Engineer · Munich (Remote)', when:'Jul 2025 - Now', art:'trial'},
+    {co:'Gravitas AI', role:'AI Engineer · London (Remote)', when:'Feb 2024 - Jun 2025', art:'icmr'},
+    {co:'Aligarh Muslim University', role:'M.Sc. in Data Science', when:'2022 - 2024'},
+    {co:'Aligarh Muslim University', role:'B.Tech. in Mechanical Engineering', when:'2017 - 2021'},
+  ],
+};
+
+/* =====================================================================
+   Project artwork: a headline metric plus a small diagram (inline SVG).
+   Swap for real screenshots by replacing art() calls with <img> tags.
+   ===================================================================== */
+function motif(kind, c){
+  let s = '';
+  if (kind === 'match'){
+    for (let i = 0; i < 4; i++){
+      const y = i * 66, ok = i !== 2;
+      s += `<rect y="${y}" width="232" height="50" rx="9" fill="#17191c" stroke="#26292e"/><rect x="16" y="${y + 15}" width="${118 - i * 14}" height="6" rx="3" fill="#6a7078"/><rect x="16" y="${y + 29}" width="${70 + i * 8}" height="5" rx="2.5" fill="#363a40"/>`
+         + `<circle cx="204" cy="${y + 25}" r="11" fill="${ok ? c : '#33373c'}"/><path d="${ok ? `M199 ${y + 25}l4 4 7-8` : `M200 ${y + 21}l8 8m0-8-8 8`}" stroke="${ok ? '#0e0f11' : '#8a9099'}" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+    }
+  } else if (kind === 'sql'){
+    const L = [[0, 44, c], [52, 96, '#6a7078'], [0, 34, c], [42, 70, '#6a7078'], [0, 46, c], [54, 40, '#6a7078'], [102, 22, '#e5e7eb'], [132, 30, '#6a7078'], [18, 30, c], [56, 86, '#6a7078'], [18, 30, c], [56, 52, '#6a7078']];
+    const rows = [0, 0, 1, 1, 2, 2, 2, 2, 3, 3, 4, 4];
+    s += `<rect width="232" height="250" rx="10" fill="#121416" stroke="#26292e"/><circle cx="20" cy="20" r="4" fill="#33373c"/><circle cx="34" cy="20" r="4" fill="#33373c"/><circle cx="48" cy="20" r="4" fill="#33373c"/>`;
+    L.forEach((l, i) => s += `<rect x="${22 + l[0]}" y="${56 + rows[i] * 30}" width="${l[1]}" height="8" rx="4" fill="${l[2]}"/>`);
+    s += `<rect x="22" y="214" width="62" height="18" rx="9" fill="${c}" opacity=".18"/><circle cx="36" cy="223" r="4" fill="${c}"/><rect x="46" y="220" width="28" height="6" rx="3" fill="${c}"/>`;
+  } else if (kind === 'docs'){
+    s += `<rect x="14" y="0" width="128" height="176" rx="6" fill="#2a2d31"/><rect x="0" y="16" width="128" height="176" rx="6" fill="#f3f3f3"/>`;
+    for (let i = 0; i < 8; i++) s += `<rect x="14" y="${36 + i * 18}" width="${i % 3 === 2 ? 64 : 100}" height="6" rx="3" fill="#c9c9c9"/>`;
+    s += `<rect x="10" y="67" width="108" height="16" rx="3" fill="${c}" opacity=".55"/><rect x="10" y="121" width="74" height="16" rx="3" fill="${c}" opacity=".55"/>`
+       + `<path d="M118 75h26v-30h14M84 129h60v30h14" stroke="${c}" stroke-width="1.6" fill="none"/>`;
+    [20, 134].forEach(y => s += `<rect x="158" y="${y}" width="74" height="50" rx="8" fill="#17191c" stroke="#26292e"/><circle cx="172" cy="${y + 16}" r="4" fill="${c}"/><rect x="182" y="${y + 13}" width="36" height="6" rx="3" fill="#6a7078"/><rect x="168" y="${y + 30}" width="52" height="6" rx="3" fill="#e5e7eb"/>`);
+    s += `<rect x="0" y="216" width="232" height="34" rx="8" fill="#17191c" stroke="#26292e"/><rect x="14" y="230" width="90" height="6" rx="3" fill="#6a7078"/><rect x="170" y="226" width="48" height="14" rx="7" fill="${c}"/>`;
+  } else if (kind === 'bars'){
+    s += `<path d="M0 250h232" stroke="#33373c"/>${[60, 120, 180].map(y => `<path d="M0 ${y}h232" stroke="#1c1e21"/>`).join('')}`
+       + `<rect x="34" y="${250 - 132}" width="66" height="132" rx="4" fill="#3a3e44"/><rect x="134" y="${250 - 232}" width="66" height="232" rx="4" fill="${c}"/>`
+       + `<text x="67" y="${250 - 142}" text-anchor="middle" fill="#8a9099" font-size="17" font-weight="700">65%</text><text x="167" y="12" text-anchor="middle" fill="#fff" font-size="17" font-weight="700">97%</text>`;
+  } else if (kind === 'wave'){
+    for (let i = 0; i < 26; i++){
+      const h = 14 + Math.abs(Math.sin(i * .9) * Math.cos(i * .37)) * 150;
+      s += `<rect x="${i * 9}" y="${125 - h / 2}" width="5" height="${h}" rx="2.5" fill="${c}" opacity="${i > 16 ? .3 : 1}"/>`;
+    }
+    s += `<rect x="0" y="224" width="96" height="26" rx="13" fill="#17191c" stroke="#26292e"/><circle cx="16" cy="237" r="5" fill="${c}"/><rect x="28" y="234" width="54" height="6" rx="3" fill="#6a7078"/>`;
+  } else if (kind === 'grid'){ /* generated image tiles */
+    const pal = [c, '#e5e7eb', '#6a7078', '#33373c', c];
+    for (let i = 0; i < 6; i++) for (let j = 0; j < 6; j++)
+      s += `<rect x="${j * 39}" y="${4 + i * 39}" width="34" height="34" rx="6" fill="${pal[(i * 7 + j * 3 + i * j) % 5]}" opacity="${.35 + ((i * 5 + j * 11) % 7) / 10}"/>`;
+  } else if (kind === 'rank'){ /* ranked results */
+    for (let i = 0; i < 5; i++){
+      const y = 4 + i * 50;
+      s += `<rect y="${y}" width="232" height="36" rx="9" fill="#17191c" stroke="#26292e"/><rect x="6" y="${y + 6}" width="${214 - i * 40}" height="24" rx="6" fill="${c}" opacity="${1 - i * .18}"/>`
+         + `<text x="18" y="${y + 23}" fill="#0e0f11" font-size="12" font-weight="800">${i + 1}</text>`;
+    }
+  } else if (kind === 'layers'){ /* convolution stack */
+    for (let i = 0; i < 5; i++){
+      const h = 236 - i * 42;
+      s += `<rect x="${i * 40}" y="${125 - h / 2}" width="26" height="${h}" rx="7" fill="${c}" opacity="${.28 + i * .17}"/>`;
+    }
+    s += `<path d="M190 125h14" stroke="#6a7078" stroke-width="2"/><circle cx="220" cy="100" r="11" fill="${c}"/><circle cx="220" cy="150" r="11" fill="#17191c" stroke="#3a3e44" stroke-width="2"/>`;
+  } else if (kind === 'net'){ /* dense network */
+    const cols = [3, 5, 5, 2], pos = cols.map((n, i) => Array.from({length: n}, (_, k) => [12 + i * 69, 125 + (k - (n - 1) / 2) * 50]));
+    for (let i = 0; i < 3; i++) pos[i].forEach(a => pos[i + 1].forEach(b => s += `<path d="M${a[0]} ${a[1]}L${b[0]} ${b[1]}" stroke="#2c3035" stroke-width="1"/>`));
+    pos.forEach((col, i) => col.forEach((p, k) => s += `<circle cx="${p[0]}" cy="${p[1]}" r="9" fill="${i === 3 && k === 0 ? c : '#17191c'}" stroke="${c}" stroke-width="2"/>`));
+  } else if (kind === 'scatter'){ /* predicted vs actual */
+    s += `<path d="M10 0V240H232" stroke="#33373c" fill="none"/><path d="M14 236L226 14" stroke="${c}" stroke-width="2"/>`;
+    for (let i = 0; i < 30; i++){
+      const t = (i * 37 % 100) / 100, x = 22 + t * 196, y = 228 - t * 206 + Math.sin(i * 2.3) * 22;
+      s += `<circle cx="${x}" cy="${y}" r="4" fill="#e5e7eb" opacity=".75"/>`;
+    }
+  } else { /* search */
+    s += `<rect width="232" height="40" rx="20" fill="#17191c" stroke="#26292e"/><circle cx="24" cy="20" r="7" fill="none" stroke="${c}" stroke-width="2"/><path d="M29 25l6 6" stroke="${c}" stroke-width="2" stroke-linecap="round"/><rect x="46" y="17" width="110" height="6" rx="3" fill="#6a7078"/>`;
+    for (let i = 0; i < 3; i++){
+      const y = 62 + i * 64;
+      s += `<rect y="${y}" width="232" height="52" rx="9" fill="#17191c" stroke="#26292e"/><rect x="14" y="${y + 13}" width="22" height="26" rx="3" fill="#f3f3f3"/><rect x="48" y="${y + 15}" width="${120 - i * 16}" height="6" rx="3" fill="#e5e7eb"/><rect x="48" y="${y + 30}" width="${90 + i * 10}" height="5" rx="2.5" fill="#363a40"/>`
+         + `<rect x="194" y="${y + 16}" width="24" height="20" rx="5" fill="${c}" opacity="${1 - i * .28}"/><text x="206" y="${y + 31}" text-anchor="middle" fill="#0e0f11" font-size="11" font-weight="800">${i + 1}</text>`;
+    }
+  }
+  return s;
+}
+function art(id){
+  const p = DATA.projects.find(x => x.id === id), a = p.art, n = a.metric.length;
+  const size = n <= 3 ? 124 : n <= 4 ? 108 : 84;
+  return `<svg viewBox="0 0 640 450" preserveAspectRatio="xMidYMid slice" font-family="Manrope,sans-serif">
+    <defs><pattern id="g-${id}" width="32" height="32" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#fff" opacity=".07"/></pattern>
+    <radialGradient id="r-${id}" cx="18%" cy="100%" r="80%"><stop offset="0" stop-color="${a.color}" stop-opacity=".22"/><stop offset="1" stop-color="${a.color}" stop-opacity="0"/></radialGradient></defs>
+    <rect width="640" height="450" fill="#0e0f11"/><rect width="640" height="450" fill="url(#g-${id})"/><rect width="640" height="450" fill="url(#r-${id})"/>
+    <text x="44" y="290" fill="#fff" font-size="${size}" font-weight="700" letter-spacing="-4">${a.metric}</text>
+    <rect x="46" y="318" width="34" height="4" rx="2" fill="${a.color}"/>
+    <text x="46" y="356" fill="#9aa0a8" font-size="19" font-weight="500">${a.cap}</text>
+    <g transform="translate(366 100)">${motif(a.motif, a.color)}</g></svg>`;
+}
+
+// A project's cover is always the generated card, so every card matches; real screenshots appear inside the project page.
+function visual(id, file){
+  return file ? `<img src="assets/projects/${file}" alt="" loading="lazy" style="background:#fff">` : art(id);
+}
+
+/* =====================================================================
+   Rendering
+   ===================================================================== */
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const ico = n => `<svg class="i"><use href="#i-${n}"/></svg>`;
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ext = h => h.startsWith('http') ? ' target="_blank" rel="noopener"' : '';
+document.documentElement.classList.add('js');
+
+$('#name').innerHTML = `<span class="out">${DATA.first}</span> <span>${DATA.last}</span>`;
+$('#role').textContent = DATA.role;
+$('#pitch').textContent = DATA.pitch;
+$('#years').textContent = DATA.years;
+$('#n-work').textContent = `[${String(DATA.projects.length).padStart(2, '0')}]`;
+$('#n-svc').textContent = `[${DATA.expertise.length}]`;
+$('#n-xp').textContent = `[${DATA.yearsShort}]`;
+$('#more-link').href = DATA.socials[0].href;
+$$('[data-status]').forEach(e => e.textContent = DATA.status);
+$('#hero-social').innerHTML = DATA.socials.map((s, i) =>
+  `<a class="pill l-up" style="--d:${1.05 + i * .1}s" href="${s.href}"${ext(s.href)}>${ico(s.icon)}${s.label}</a>`).join('');
+$('#tabs').innerHTML = `<button data-f="all" aria-pressed="true">All</button>` +
+  DATA.groups.map(g => `<button data-f="${g.id}" aria-pressed="false">${g.label}</button>`).join('');
+
+const cardHTML = (p, i) => `
+  <article class="card" data-type="${p.group}" data-r style="--d:${(i % 2) * .15}s">
+    <a class="card-in" href="#/project/${p.id}">
+      <div class="thumb"><span class="badge">${p.domain}</span>${visual(p.id)}<span class="go">${ico('arrow')}</span></div>
+      <h3>${p.title}</h3>
+      <div class="chips">${p.tags.map(t => `<span class="chip">${t}</span>`).join('')}</div>
+    </a>
+  </article>`;
+$('#grid').innerHTML = DATA.projects.map(cardHTML).join('');
+
+$('#svc').innerHTML = DATA.expertise.map((s, i) => `
+  <li class="svc" data-r="left" style="--d:${i * .12}s">
+    <div class="svc-in" tabindex="0" role="button" aria-expanded="false">
+      <div class="svc-text">
+        <span class="roll"><span>${s.name}</span><span aria-hidden="true">${s.name}</span></span>
+        <div class="svc-desc"><p>${s.desc}</p></div>
+      </div>
+      <div class="svc-prev">${visual(s.art)}</div>
+      <span class="svc-ico">${ico('arrow')}${ico('x')}</span>
+    </div>
+  </li>`).join('');
+
+$('#xp').innerHTML = DATA.experience.map((x, i) => `
+  <li class="xp-row" data-r style="--d:${i * .15}s" data-art="${x.art || ''}">
+    <div><b>${x.co}</b><em>${x.role}</em></div><time>${x.when}</time>
+  </li>`).join('');
+
+const ctaHTML = () => `
+  <span class="pill status" data-r><span class="dot"></span>${DATA.status}</span>
+  <h2 data-r style="--d:.06s">HAVE A PROJECT IN MIND?</h2>
+  <p data-r style="--d:.12s">Whether it is a RAG system, an LLM agent, or a voice bot, I would be glad to hear what you are building.</p>
+  <a class="pill dark" data-r style="--d:.18s" href="mailto:${DATA.email}">Contact Me ${ico('arrow')}</a>
+  <div class="foot">
+    <span class="pill dark me" data-r style="--d:.24s"><img src="assets/portrait.png" alt="">${DATA.first} ${DATA.last}</span>
+    ${DATA.socials.map((s, i) => `<a class="pill" data-r style="--d:${.3 + i * .06}s" href="${s.href}"${ext(s.href)}>${ico(s.icon)}${s.label}</a>`).join('')}
+  </div>`;
+$('#contact').innerHTML = ctaHTML();
+
+/* =====================================================================
+   Motion
+   ===================================================================== */
+// 1. Fit the name to the hero width, then size the portrait so its head overlaps the name and its base meets the hero's bottom edge.
+const nameEl = $('#name'), hero = $('.hero');
+function fitName(){
+  nameEl.style.fontSize = '100px';
+  const cs = getComputedStyle(hero), avail = hero.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  const size = 100 * avail / nameEl.offsetWidth;
+  nameEl.style.fontSize = size + 'px';
+  hero.style.setProperty('--ph', (hero.clientHeight - nameEl.offsetTop - nameEl.offsetHeight + size * .2) + 'px');
+}
+fitName(); addEventListener('resize', fitName);
+if (document.fonts) document.fonts.ready.then(fitName);
+
+// 2. Scroll reveals.
+const pending = new Set();
+function reveal(){
+  const vh = innerHeight;
+  pending.forEach(el => {
+    if (!el.isConnected) return pending.delete(el);
+    const r = el.getBoundingClientRect();
+    if (r.width && r.top < vh * .94 && r.bottom > 0){ el.classList.add('in'); pending.delete(el); }
+  });
+}
+const watch = (root = document) => { $$('[data-r]:not(.in)', root).forEach(el => pending.add(el)); reveal(); };
+addEventListener('scroll', reveal, {passive: true}); addEventListener('resize', reveal);
+watch();
+
+// 3. Smooth (lerped) wheel scrolling, for the page and for the project sheet.
+const sheet = $('#sheet');
+let sheetOpen = false;
+function smoother(el){
+  const win = el === window;
+  const get = () => win ? scrollY : el.scrollTop;
+  const max = () => win ? document.documentElement.scrollHeight - innerHeight : el.scrollHeight - el.clientHeight;
+  const set = y => win ? scrollTo(0, y) : (el.scrollTop = y);
+  let t = get(), c = t, run = false;
+  const clamp = y => Math.max(0, Math.min(max(), y));
+  function tick(){ c += (t - c) * .1; if (Math.abs(t - c) < .5){ set(t); run = false; return; } set(c); requestAnimationFrame(tick); }
+  const go = () => { if (!run){ run = true; requestAnimationFrame(tick); } };
+  el.addEventListener('wheel', e => {
+    if (e.ctrlKey || reduced || (win && sheetOpen)) return;
+    e.preventDefault();
+    if (!run) c = t = get();
+    t = clamp(t + (e.deltaMode === 1 ? e.deltaY * 32 : e.deltaY)); go();
+  }, {passive: false});
+  return { to(y){ if (reduced) return set(y); if (!run) c = get(); t = clamp(y); go(); } };
+}
+const pageScroll = smoother(window);
+smoother(sheet);
+sheet.addEventListener('scroll', reveal, {passive: true});
+sheet.addEventListener('transitionend', e => { if (e.target === sheet) reveal(); });
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-to]'); if (!b) return;
+  const go = () => pageScroll.to($('#' + b.dataset.to).getBoundingClientRect().top + scrollY);
+  if (sheetOpen){ location.hash = '#/'; setTimeout(go, 500); } else go();
+});
+
+// 4. Watermark parallax.
+function parallax(){
+  $$('.wm').forEach(w => { const r = w.parentElement.getBoundingClientRect();
+    if (r.bottom > -200 && r.top < innerHeight + 200) w.style.transform = `translateY(${Math.max(-45, Math.min(45, (r.top - innerHeight / 2) * -.12))}px)`; });
+}
+if (!reduced){ addEventListener('scroll', parallax, {passive: true}); sheet.addEventListener('scroll', parallax, {passive: true}); parallax(); }
+
+// 5. Work filter tabs.
+$('#tabs').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  $$('#tabs button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  $$('#grid .card').forEach(c => {
+    const show = b.dataset.f === 'all' || c.dataset.type === b.dataset.f;
+    c.classList.toggle('hide', !show); c.classList.remove('in');
+    if (show) requestAnimationFrame(() => requestAnimationFrame(() => c.classList.add('in')));
+  });
+});
+
+// 6. Expertise rows: hover on desktop, tap / Enter to toggle elsewhere.
+$$('.svc').forEach(li => {
+  const row = $('.svc-in', li);
+  const set = on => { li.classList.toggle('active', on); row.setAttribute('aria-expanded', on); };
+  const only = on => { $$('.svc.active').forEach(o => { if (o !== li){ o.classList.remove('active'); $('.svc-in', o).setAttribute('aria-expanded', false); } }); set(on); };
+  if (matchMedia('(hover:hover)').matches){ li.addEventListener('mouseenter', () => only(true)); li.addEventListener('mouseleave', () => set(false)); }
+  row.addEventListener('click', () => { if (!matchMedia('(hover:hover)').matches) only(!li.classList.contains('active')); });
+  row.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); only(!li.classList.contains('active')); } });
+});
+
+// 7. Experience rows: tilted preview that trails the cursor (rows without artwork show none).
+const fl = $('#float'), flIn = $('#float > div');
+let fx = innerWidth, fy = 300, mx = fx, my = fy, flOn = false, flRun = false;
+function flTick(){
+  fx += (mx - fx) * .12; fy += (my - fy) * .12;
+  fl.style.transform = `translate(${fx + 26}px,${fy - fl.offsetHeight / 2}px) rotate(6deg)`;
+  if (flOn || Math.abs(mx - fx) > .5) requestAnimationFrame(flTick); else flRun = false;
+}
+if (matchMedia('(hover:hover)').matches){
+  const xp = $('#xp');
+  xp.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; if (!flRun){ flRun = true; requestAnimationFrame(flTick); } });
+  xp.addEventListener('mouseenter', e => { fx = innerWidth; fy = e.clientY; });
+  xp.addEventListener('mouseleave', () => { flOn = false; fl.classList.remove('on'); });
+  $$('.xp-row').forEach(r => r.addEventListener('mouseenter', () => {
+    flOn = !!r.dataset.art; fl.classList.toggle('on', flOn);
+    if (flOn) flIn.innerHTML = visual(r.dataset.art);
+  }));
+}
+
+// 8. Project detail page: sheet slides up, light sweep, letter-by-letter title.
+function buildSheet(p){
+  const others = DATA.projects.filter(o => o.id !== p.id && o.group === p.group).slice(0, 2);
+  let n = 0;
+  const letters = p.name.split(' ').map(w => `<span class="wd">${[...w].map(ch => `<span class="ch" style="transition-delay:${.45 + n++ * .04}s">${ch}</span>`).join('')}</span>`).join(' ');
+  const oss = p.group === 'oss';
+  const company = oss ? 'Open source' : DATA.groups.find(g => g.id === p.group).label;
+  const btns = oss
+    ? `<a class="pill dark" href="${p.repo}" target="_blank" rel="noopener">View on GitHub ${ico('arrow')}</a><a class="pill" href="mailto:${DATA.email}">Contact Me</a>`
+    : `<a class="pill dark" href="mailto:${DATA.email}">Get in touch ${ico('arrow')}</a><a class="pill" href="${DATA.socials[0].href}" target="_blank" rel="noopener">LinkedIn</a>`;
+  const extra = (p.results ? `<figure class="frame" data-r><div class="stats">${p.results.map(r => `<div><strong>${r.v}</strong><span>${r.k}</span></div>`).join('')}</div></figure>` : '')
+    + (p.shots || []).map(s => `<figure class="frame" data-r>${visual(p.id, s)}</figure>`).join('');
+  sheet.innerHTML = `
+    <div class="sheet-bg"></div><div class="sweep"></div>
+    <div class="sheet-c">
+      <div class="sheet-top">
+        <a class="pill st" style="--d:.25s" href="#/">${ico('back')} Back</a>
+        <span class="pill status st" style="--d:.25s"><span class="dot"></span>${DATA.status}</span>
+      </div>
+      <header class="pd-head">
+        <div class="pd-left">
+          <div class="chips st" style="--d:.4s">${p.tags.map(t => `<span class="chip">${t}</span>`).join('')}</div>
+          <h1 class="pd-title" aria-label="${p.name}"><span aria-hidden="true">${letters}</span><small class="st" style="--d:.9s">/${p.domain}</small></h1>
+          <p class="st" style="--d:1s">${p.desc}</p>
+          <div class="pd-btns st" style="--d:1.1s">${btns}</div>
+        </div>
+        <dl class="pd-meta st" style="--d:1.2s">
+          <div><dt>Company</dt><dd>${company}</dd></div>
+          <div><dt>Role</dt><dd>${oss ? 'Personal project' : DATA.role}</dd></div>
+          <div><dt>Stack</dt><dd class="sm">${p.stack}</dd></div>
+        </dl>
+      </header>
+      <div class="pd-body">
+        <figure class="frame st" style="--d:1.35s">${visual(p.id)}</figure>
+        <blockquote class="quote" data-r>${p.quote}</blockquote>
+        <figure class="frame" data-r><div class="steps">${p.steps.map((s, i) => `<div><b>0${i + 1}</b><p>${s}</p></div>`).join('')}</div></figure>
+        ${extra}
+      </div>
+      <hr class="dash">
+      <div class="more">
+        <div class="narrow">
+          <div class="head center"><h2 class="title" data-r><i>/</i>MORE WORK</h2></div>
+          <div class="grid">${others.map(cardHTML).join('')}</div>
+        </div>
+      </div>
+      <section class="cta">${ctaHTML()}</section>
+    </div>`;
+  watch(sheet);
+}
+function route(){
+  const m = location.hash.match(/^#\/project\/([\w-]+)/), p = m && DATA.projects.find(x => x.id === m[1]);
+  if (p){
+    const wasOpen = sheetOpen;
+    sheet.classList.remove('ready'); buildSheet(p); sheet.scrollTop = 0;
+    sheetOpen = true; sheet.classList.add('open'); sheet.setAttribute('aria-hidden', false);
+    document.body.classList.add('locked'); $('#home').classList.add('behind');
+    setTimeout(() => {
+      sheet.classList.add('ready');
+      reveal();
+    }, wasOpen ? 60 : 520);
+  } else if (sheetOpen){
+    sheetOpen = false; sheet.classList.remove('open', 'ready'); sheet.setAttribute('aria-hidden', true);
+    document.body.classList.remove('locked'); $('#home').classList.remove('behind');
+  }
+}
+addEventListener('hashchange', route); route();
+addEventListener('keydown', e => { if (e.key === 'Escape' && sheetOpen) location.hash = '#/'; });
+</script>
+</body>
 </html>
