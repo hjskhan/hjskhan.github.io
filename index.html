@@ -103,7 +103,6 @@ section{position:relative}
 .card-in:hover{transform:translateY(-6px);box-shadow:0 28px 54px rgba(0,0,0,.1)}
 .thumb{position:relative;aspect-ratio:64/45;overflow:hidden;background:#111}
 .thumb>svg,.thumb>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:transform .9s var(--ease)}
-.card-in:hover .thumb>svg,.card-in:hover .thumb>img{transform:scale(1.045)}
 .badge{position:absolute;left:12px;top:12px;z-index:2;background:#fff;border-radius:999px;padding:5px 11px;font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
 .go{position:absolute;right:14px;top:14px;z-index:2;width:46px;height:46px;border-radius:50%;background:#fff;display:grid;place-items:center;
   font-size:17px;box-shadow:0 10px 26px rgba(0,0,0,.3);opacity:0;transform:scale(.4);transition:opacity .35s,transform .5s var(--ease)}
@@ -111,19 +110,67 @@ section{position:relative}
 .card h3{font-size:clamp(18px,1.75vw,25px);font-weight:500;line-height:1.35;margin:18px 12px 16px;max-width:17em;letter-spacing:-.01em}
 .card .chips{margin:0 12px}
 
-/* cover-card hover animation: glow swells, headline lifts, accent bar extends, diagram rebuilds piece by piece */
+/* Cover-card hover: the glow swells, and each diagram plays its own loop for as long as the card is hovered. */
 .thumb svg .a-glow{transform-box:fill-box;transform-origin:18% 100%;opacity:.75;transition:transform 1s var(--ease),opacity .6s}
-.thumb svg .a-metric,.thumb svg .a-cap{transition:transform .7s var(--ease)}
-.thumb svg .a-bar{transform-box:fill-box;transform-origin:left center;transition:transform .7s var(--ease)}
 .card-in:hover .a-glow,.card-in:focus-visible .a-glow{transform:scale(1.7);opacity:1}
-.card-in:hover .a-metric,.card-in:focus-visible .a-metric{transform:translateY(-8px)}
-.card-in:hover .a-cap,.card-in:focus-visible .a-cap{transform:translateY(-3px)}
-.card-in:hover .a-bar,.card-in:focus-visible .a-bar{transform:scaleX(3)}
-.thumb .motif>*{transform-box:fill-box;transform-origin:center}
-.card-in:hover .motif>*,.card-in:focus-visible .motif>*{animation:pop .75s var(--ease) both;animation-delay:calc(var(--i,0) * 16ms)}
-.card-in:hover .m-wave>rect[rx="2.5"]{animation:wv .55s ease-in-out infinite alternate;animation-delay:calc(var(--i,0) * -90ms)}
-@keyframes pop{from{transform:translateY(18px) scale(.55)}to{transform:none}}
-@keyframes wv{from{transform:scaleY(.3)}to{transform:scaleY(1)}}
+.motif *{transform-box:fill-box;transform-origin:center}
+.motif .ln,.motif .hl,.motif .rk,.motif .qy{transform-origin:left center}
+.motif .b1,.motif .b2{transform-origin:center bottom}
+/* trial matching / evaluation: checks tick one after another */
+:is(.card-in:hover,.card-in:focus-visible) .motif .tk{animation:m-tick 2.4s ease-in-out infinite;animation-delay:calc(var(--n) * .35s)}
+:is(.card-in:hover,.card-in:focus-visible) .motif .rw{animation:m-lit 2.4s ease-in-out infinite;animation-delay:calc(var(--n) * .35s)}
+/* cohort queries: the query is typed line by line */
+:is(.card-in:hover,.card-in:focus-visible) .motif .ln{animation:m-type 3.2s var(--ease) infinite;animation-delay:calc(var(--n) * .1s)}
+:is(.card-in:hover,.card-in:focus-visible) .motif .ok{animation:m-blink 1.2s ease-in-out infinite}
+/* document / invoice / PDF: a scan line passes, highlights fill, fields are pulled out */
+:is(.card-in:hover,.card-in:focus-visible) .motif .hl{animation:m-type 2.8s var(--ease) infinite;animation-delay:calc(.25s + var(--n) * .45s)}
+:is(.card-in:hover,.card-in:focus-visible) .motif .sc{animation:m-scan 2.8s linear infinite}
+:is(.card-in:hover,.card-in:focus-visible) .motif .cn{stroke-dasharray:240;animation:m-draw 2.8s ease-in-out infinite}
+:is(.card-in:hover,.card-in:focus-visible) .motif .fd{animation:m-nudge 2.8s var(--ease) infinite;animation-delay:calc(1s + var(--n) * .4s)}
+/* ICMR: the before and after bars grow */
+:is(.card-in:hover,.card-in:focus-visible) .motif .b1{animation:m-rise 3s var(--ease) infinite}
+:is(.card-in:hover,.card-in:focus-visible) .motif .b2{animation:m-rise 3s var(--ease) infinite;animation-delay:.35s}
+:is(.card-in:hover,.card-in:focus-visible) .motif .lb{animation:m-label 3s ease infinite;animation-delay:calc(var(--n) * .35s)}
+/* voice: the waveform pulses */
+:is(.card-in:hover,.card-in:focus-visible) .motif .wv{animation:m-wave .55s ease-in-out infinite alternate;animation-delay:calc(var(--n) * -90ms)}
+/* platform: a request passes down the layers */
+:is(.card-in:hover,.card-in:focus-visible) .motif .sl{animation:m-pass 2.4s ease-in-out infinite;animation-delay:calc(var(--n) * .3s)}
+/* DCGAN: tiles shimmer like an image forming */
+:is(.card-in:hover,.card-in:focus-visible) .motif .tl{animation:m-flick 1.3s ease-in-out infinite alternate;animation-delay:calc(var(--n) * -.17s)}
+/* cost / book ranking: bars fill in order */
+:is(.card-in:hover,.card-in:focus-visible) .motif .rk{animation:m-type 3s var(--ease) infinite;animation-delay:calc(var(--n) * .14s)}
+/* fine-tuning / CNN: a signal moves through the layers to the output */
+:is(.card-in:hover,.card-in:focus-visible) .motif .ly{animation:m-signal 2s ease-in-out infinite;animation-delay:calc(var(--n) * .2s)}
+:is(.card-in:hover,.card-in:focus-visible) .motif .out{animation:m-tick 2s ease-in-out infinite;animation-delay:1s}
+/* IPL: a forward pass through the network */
+:is(.card-in:hover,.card-in:focus-visible) .motif .nd{animation:m-node 2.1s ease-in-out infinite;animation-delay:calc(var(--n) * .3s)}
+:is(.card-in:hover,.card-in:focus-visible) .motif .ed{animation:m-edge 2.1s ease-in-out infinite;animation-delay:calc(.12s + var(--n) * .3s)}
+/* house rent: points appear and the fit line is drawn */
+:is(.card-in:hover,.card-in:focus-visible) .motif .fit{stroke-dasharray:320;animation:m-fit 3.2s ease-in-out infinite}
+:is(.card-in:hover,.card-in:focus-visible) .motif .pt{animation:m-point 3.2s var(--ease) infinite;animation-delay:calc(var(--n) * .07s)}
+/* legal / coding agent / RAG: a query is typed and results arrive */
+:is(.card-in:hover,.card-in:focus-visible) .motif .mg{animation:m-seek 1.4s ease-in-out infinite}
+:is(.card-in:hover,.card-in:focus-visible) .motif .qy{animation:m-type 3s var(--ease) infinite}
+:is(.card-in:hover,.card-in:focus-visible) .motif .rs{animation:m-arrive 3s var(--ease) infinite;animation-delay:calc(.45s + var(--n) * .22s)}
+@keyframes m-tick{0%,30%,100%{transform:none}12%{transform:scale(1.45)}}
+@keyframes m-lit{12%{stroke:currentColor}}
+@keyframes m-type{0%{transform:none}7%{transform:scaleX(0)}32%,100%{transform:none}}
+@keyframes m-blink{50%{opacity:.25}}
+@keyframes m-scan{0%{opacity:0;transform:none}8%,85%{opacity:.9}100%{opacity:0;transform:translateY(172px)}}
+@keyframes m-draw{0%{stroke-dashoffset:0}8%{stroke-dashoffset:240}55%,100%{stroke-dashoffset:0}}
+@keyframes m-nudge{0%,26%,100%{transform:none}11%{transform:translateX(7px)}}
+@keyframes m-rise{0%{transform:none}8%{transform:scaleY(0)}45%,100%{transform:none}}
+@keyframes m-label{0%,100%{opacity:1}8%,38%{opacity:0}52%{opacity:1}}
+@keyframes m-wave{from{transform:scaleY(.3)}to{transform:scaleY(1)}}
+@keyframes m-pass{0%,36%,100%{transform:none;filter:none}15%{transform:translateX(10px);filter:brightness(1.7)}}
+@keyframes m-flick{from{opacity:var(--o)}to{opacity:calc(1.25 - var(--o))}}
+@keyframes m-signal{0%,42%,100%{transform:none;filter:none}16%{transform:scaleY(1.12);filter:brightness(1.8)}}
+@keyframes m-node{0%,36%,100%{transform:none}15%{transform:scale(1.4);fill:currentColor}}
+@keyframes m-edge{15%{stroke:currentColor;opacity:.75}}
+@keyframes m-fit{0%{stroke-dashoffset:0}6%{stroke-dashoffset:320}50%,100%{stroke-dashoffset:0}}
+@keyframes m-point{0%,100%{transform:none}6%{transform:scale(0)}30%{transform:scale(1.6)}45%{transform:none}}
+@keyframes m-seek{0%,100%{transform:none}30%{transform:rotate(-16deg)}60%{transform:rotate(12deg)}}
+@keyframes m-arrive{0%,46%,100%{transform:none;opacity:1}8%{transform:translateY(14px);opacity:0}}
 
 /* ---------- expertise rows ---------- */
 .svc-list{position:relative}
@@ -520,73 +567,78 @@ const DATA = {
    Swap for real screenshots by replacing art() calls with <img> tags.
    ===================================================================== */
 function motif(kind, c){
+  // Each diagram tags its moving parts with a class (and --n, its place in the sequence);
+  // the per-diagram hover animations in the stylesheet key off those.
   let s = '';
-  if (kind === 'match'){
+  if (kind === 'match'){ /* criteria checked one after another */
     for (let i = 0; i < 4; i++){
       const y = i * 66, ok = i !== 2;
-      s += `<rect y="${y}" width="232" height="50" rx="9" fill="#17191c" stroke="#26292e"/><rect x="16" y="${y + 15}" width="${118 - i * 14}" height="6" rx="3" fill="#6a7078"/><rect x="16" y="${y + 29}" width="${70 + i * 8}" height="5" rx="2.5" fill="#363a40"/>`
-         + `<circle cx="204" cy="${y + 25}" r="11" fill="${ok ? c : '#33373c'}"/><path d="${ok ? `M199 ${y + 25}l4 4 7-8` : `M200 ${y + 21}l8 8m0-8-8 8`}" stroke="${ok ? '#0e0f11' : '#8a9099'}" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+      s += `<rect class="rw" style="--n:${i}" y="${y}" width="232" height="50" rx="9" fill="#17191c" stroke="#26292e"/><rect x="16" y="${y + 15}" width="${118 - i * 14}" height="6" rx="3" fill="#6a7078"/><rect x="16" y="${y + 29}" width="${70 + i * 8}" height="5" rx="2.5" fill="#363a40"/>`
+         + `<g class="tk" style="--n:${i}"><circle cx="204" cy="${y + 25}" r="11" fill="${ok ? c : '#33373c'}"/><path d="${ok ? `M199 ${y + 25}l4 4 7-8` : `M200 ${y + 21}l8 8m0-8-8 8`}" stroke="${ok ? '#0e0f11' : '#8a9099'}" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>`;
     }
-  } else if (kind === 'sql'){
+  } else if (kind === 'sql'){ /* a query being written */
     const L = [[0, 44, c], [52, 96, '#6a7078'], [0, 34, c], [42, 70, '#6a7078'], [0, 46, c], [54, 40, '#6a7078'], [102, 22, '#e5e7eb'], [132, 30, '#6a7078'], [18, 30, c], [56, 86, '#6a7078'], [18, 30, c], [56, 52, '#6a7078']];
     const rows = [0, 0, 1, 1, 2, 2, 2, 2, 3, 3, 4, 4];
     s += `<rect width="232" height="250" rx="10" fill="#121416" stroke="#26292e"/><circle cx="20" cy="20" r="4" fill="#33373c"/><circle cx="34" cy="20" r="4" fill="#33373c"/><circle cx="48" cy="20" r="4" fill="#33373c"/>`;
-    L.forEach((l, i) => s += `<rect x="${22 + l[0]}" y="${56 + rows[i] * 30}" width="${l[1]}" height="8" rx="4" fill="${l[2]}"/>`);
-    s += `<rect x="22" y="214" width="62" height="18" rx="9" fill="${c}" opacity=".18"/><circle cx="36" cy="223" r="4" fill="${c}"/><rect x="46" y="220" width="28" height="6" rx="3" fill="${c}"/>`;
-  } else if (kind === 'docs'){
+    L.forEach((l, i) => s += `<rect class="ln" style="--n:${i}" x="${22 + l[0]}" y="${56 + rows[i] * 30}" width="${l[1]}" height="8" rx="4" fill="${l[2]}"/>`);
+    s += `<g class="ok"><rect x="22" y="214" width="62" height="18" rx="9" fill="${c}" opacity=".18"/><circle cx="36" cy="223" r="4" fill="${c}"/><rect x="46" y="220" width="28" height="6" rx="3" fill="${c}"/></g>`;
+  } else if (kind === 'docs'){ /* a page scanned, fields pulled out */
     s += `<rect x="14" y="0" width="128" height="176" rx="6" fill="#2a2d31"/><rect x="0" y="16" width="128" height="176" rx="6" fill="#f3f3f3"/>`;
     for (let i = 0; i < 8; i++) s += `<rect x="14" y="${36 + i * 18}" width="${i % 3 === 2 ? 64 : 100}" height="6" rx="3" fill="#c9c9c9"/>`;
-    s += `<rect x="10" y="67" width="108" height="16" rx="3" fill="${c}" opacity=".55"/><rect x="10" y="121" width="74" height="16" rx="3" fill="${c}" opacity=".55"/>`
-       + `<path d="M118 75h26v-30h14M84 129h60v30h14" stroke="${c}" stroke-width="1.6" fill="none"/>`;
-    [20, 134].forEach(y => s += `<rect x="158" y="${y}" width="74" height="50" rx="8" fill="#17191c" stroke="#26292e"/><circle cx="172" cy="${y + 16}" r="4" fill="${c}"/><rect x="182" y="${y + 13}" width="36" height="6" rx="3" fill="#6a7078"/><rect x="168" y="${y + 30}" width="52" height="6" rx="3" fill="#e5e7eb"/>`);
-    s += `<rect x="0" y="216" width="232" height="34" rx="8" fill="#17191c" stroke="#26292e"/><rect x="14" y="230" width="90" height="6" rx="3" fill="#6a7078"/><rect x="170" y="226" width="48" height="14" rx="7" fill="${c}"/>`;
-  } else if (kind === 'bars'){
+    s += `<rect class="hl" style="--n:0" x="10" y="67" width="108" height="16" rx="3" fill="${c}" opacity=".55"/><rect class="hl" style="--n:1" x="10" y="121" width="74" height="16" rx="3" fill="${c}" opacity=".55"/>`
+       + `<rect class="sc" x="0" y="18" width="128" height="3" fill="${c}" opacity="0"/>`
+       + `<path class="cn" d="M118 75h26v-30h14M84 129h60v30h14" stroke="${c}" stroke-width="1.6" fill="none"/>`;
+    [20, 134].forEach((y, i) => s += `<g class="fd" style="--n:${i}"><rect x="158" y="${y}" width="74" height="50" rx="8" fill="#17191c" stroke="#26292e"/><circle cx="172" cy="${y + 16}" r="4" fill="${c}"/><rect x="182" y="${y + 13}" width="36" height="6" rx="3" fill="#6a7078"/><rect x="168" y="${y + 30}" width="52" height="6" rx="3" fill="#e5e7eb"/></g>`);
+    s += `<rect x="0" y="216" width="232" height="34" rx="8" fill="#17191c" stroke="#26292e"/><rect x="14" y="230" width="90" height="6" rx="3" fill="#6a7078"/><rect class="ok" x="170" y="226" width="48" height="14" rx="7" fill="${c}"/>`;
+  } else if (kind === 'bars'){ /* before and after */
     s += `<path d="M0 250h232" stroke="#33373c"/>${[60, 120, 180].map(y => `<path d="M0 ${y}h232" stroke="#1c1e21"/>`).join('')}`
-       + `<rect x="34" y="${250 - 132}" width="66" height="132" rx="4" fill="#3a3e44"/><rect x="134" y="${250 - 232}" width="66" height="232" rx="4" fill="${c}"/>`
-       + `<text x="67" y="${250 - 142}" text-anchor="middle" fill="#8a9099" font-size="17" font-weight="700">65%</text><text x="167" y="12" text-anchor="middle" fill="#fff" font-size="17" font-weight="700">97%</text>`;
-  } else if (kind === 'wave'){
+       + `<rect class="b1" x="34" y="${250 - 132}" width="66" height="132" rx="4" fill="#3a3e44"/><rect class="b2" x="134" y="${250 - 232}" width="66" height="232" rx="4" fill="${c}"/>`
+       + `<text class="lb" style="--n:0" x="67" y="${250 - 142}" text-anchor="middle" fill="#8a9099" font-size="17" font-weight="700">65%</text><text class="lb" style="--n:1" x="167" y="12" text-anchor="middle" fill="#fff" font-size="17" font-weight="700">97%</text>`;
+  } else if (kind === 'wave'){ /* live audio */
     for (let i = 0; i < 26; i++){
       const h = 14 + Math.abs(Math.sin(i * .9) * Math.cos(i * .37)) * 150;
-      s += `<rect x="${i * 9}" y="${125 - h / 2}" width="5" height="${h}" rx="2.5" fill="${c}" opacity="${i > 16 ? .3 : 1}"/>`;
+      s += `<rect class="wv" style="--n:${i}" x="${i * 9}" y="${125 - h / 2}" width="5" height="${h}" rx="2.5" fill="${c}" opacity="${i > 16 ? .3 : 1}"/>`;
     }
-    s += `<rect x="0" y="224" width="96" height="26" rx="13" fill="#17191c" stroke="#26292e"/><circle cx="16" cy="237" r="5" fill="${c}"/><rect x="28" y="234" width="54" height="6" rx="3" fill="#6a7078"/>`;
-  } else if (kind === 'stack'){ /* product layers */
+    s += `<rect x="0" y="224" width="96" height="26" rx="13" fill="#17191c" stroke="#26292e"/><circle class="ok" cx="16" cy="237" r="5" fill="${c}"/><rect x="28" y="234" width="54" height="6" rx="3" fill="#6a7078"/>`;
+  } else if (kind === 'stack'){ /* a request passing down the layers */
     ['UI', 'API', 'Events', 'Infra'].forEach((t, i) => {
       const y = 6 + i * 62;
-      s += `<rect x="${i * 10}" y="${y}" width="${232 - i * 20}" height="48" rx="10" fill="${i ? '#17191c' : c}" stroke="${i ? '#26292e' : c}"/><text x="116" y="${y + 30}" text-anchor="middle" fill="${i ? '#c9ced6' : '#0e0f11'}" font-size="15" font-weight="700">${t}</text>`;
+      s += `<g class="sl" style="--n:${i}"><rect x="${i * 10}" y="${y}" width="${232 - i * 20}" height="48" rx="10" fill="${i ? '#17191c' : c}" stroke="${i ? '#26292e' : c}"/><text x="116" y="${y + 30}" text-anchor="middle" fill="${i ? '#c9ced6' : '#0e0f11'}" font-size="15" font-weight="700">${t}</text></g>`;
     });
-  } else if (kind === 'grid'){ /* generated image tiles */
+  } else if (kind === 'grid'){ /* images forming out of noise */
     const pal = [c, '#e5e7eb', '#6a7078', '#33373c', c];
-    for (let i = 0; i < 6; i++) for (let j = 0; j < 6; j++)
-      s += `<rect x="${j * 39}" y="${4 + i * 39}" width="34" height="34" rx="6" fill="${pal[(i * 7 + j * 3 + i * j) % 5]}" opacity="${.35 + ((i * 5 + j * 11) % 7) / 10}"/>`;
-  } else if (kind === 'rank'){ /* ranked results */
+    for (let i = 0; i < 6; i++) for (let j = 0; j < 6; j++){
+      const o = (.35 + ((i * 5 + j * 11) % 7) / 10).toFixed(2);
+      s += `<rect class="tl" style="--n:${(i * 7 + j * 13) % 11};--o:${o}" x="${j * 39}" y="${4 + i * 39}" width="34" height="34" rx="6" fill="${pal[(i * 7 + j * 3 + i * j) % 5]}" opacity="${o}"/>`;
+    }
+  } else if (kind === 'rank'){ /* results ranked */
     for (let i = 0; i < 5; i++){
       const y = 4 + i * 50;
-      s += `<rect y="${y}" width="232" height="36" rx="9" fill="#17191c" stroke="#26292e"/><rect x="6" y="${y + 6}" width="${214 - i * 40}" height="24" rx="6" fill="${c}" opacity="${1 - i * .18}"/>`
+      s += `<rect y="${y}" width="232" height="36" rx="9" fill="#17191c" stroke="#26292e"/><rect class="rk" style="--n:${i}" x="6" y="${y + 6}" width="${214 - i * 40}" height="24" rx="6" fill="${c}" opacity="${1 - i * .18}"/>`
          + `<text x="18" y="${y + 23}" fill="#0e0f11" font-size="12" font-weight="800">${i + 1}</text>`;
     }
-  } else if (kind === 'layers'){ /* convolution stack */
+  } else if (kind === 'layers'){ /* a signal moving through the layers */
     for (let i = 0; i < 5; i++){
       const h = 236 - i * 42;
-      s += `<rect x="${i * 40}" y="${125 - h / 2}" width="26" height="${h}" rx="7" fill="${c}" opacity="${.28 + i * .17}"/>`;
+      s += `<rect class="ly" style="--n:${i}" x="${i * 40}" y="${125 - h / 2}" width="26" height="${h}" rx="7" fill="${c}" opacity="${.28 + i * .17}"/>`;
     }
-    s += `<path d="M190 125h14" stroke="#6a7078" stroke-width="2"/><circle cx="220" cy="100" r="11" fill="${c}"/><circle cx="220" cy="150" r="11" fill="#17191c" stroke="#3a3e44" stroke-width="2"/>`;
-  } else if (kind === 'net'){ /* dense network */
+    s += `<path d="M190 125h14" stroke="#6a7078" stroke-width="2"/><circle class="out" cx="220" cy="100" r="11" fill="${c}"/><circle cx="220" cy="150" r="11" fill="#17191c" stroke="#3a3e44" stroke-width="2"/>`;
+  } else if (kind === 'net'){ /* a forward pass */
     const cols = [3, 5, 5, 2], pos = cols.map((n, i) => Array.from({length: n}, (_, k) => [12 + i * 69, 125 + (k - (n - 1) / 2) * 50]));
-    for (let i = 0; i < 3; i++) pos[i].forEach(a => pos[i + 1].forEach(b => s += `<path d="M${a[0]} ${a[1]}L${b[0]} ${b[1]}" stroke="#2c3035" stroke-width="1"/>`));
-    pos.forEach((col, i) => col.forEach((p, k) => s += `<circle cx="${p[0]}" cy="${p[1]}" r="9" fill="${i === 3 && k === 0 ? c : '#17191c'}" stroke="${c}" stroke-width="2"/>`));
-  } else if (kind === 'scatter'){ /* predicted vs actual */
-    s += `<path d="M10 0V240H232" stroke="#33373c" fill="none"/><path d="M14 236L226 14" stroke="${c}" stroke-width="2"/>`;
+    for (let i = 0; i < 3; i++) pos[i].forEach(a => pos[i + 1].forEach(b => s += `<path class="ed" style="--n:${i}" d="M${a[0]} ${a[1]}L${b[0]} ${b[1]}" stroke="#2c3035" stroke-width="1"/>`));
+    pos.forEach((col, i) => col.forEach((p, k) => s += `<circle class="nd" style="--n:${i}" cx="${p[0]}" cy="${p[1]}" r="9" fill="${i === 3 && k === 0 ? c : '#17191c'}" stroke="${c}" stroke-width="2"/>`));
+  } else if (kind === 'scatter'){ /* a fit drawn through the data */
+    s += `<path d="M10 0V240H232" stroke="#33373c" fill="none"/><path class="fit" d="M14 236L226 14" stroke="${c}" stroke-width="2"/>`;
     for (let i = 0; i < 30; i++){
       const t = (i * 37 % 100) / 100, x = 22 + t * 196, y = 228 - t * 206 + Math.sin(i * 2.3) * 22;
-      s += `<circle cx="${x}" cy="${y}" r="4" fill="#e5e7eb" opacity=".75"/>`;
+      s += `<circle class="pt" style="--n:${Math.round(t * 12)}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4" fill="#e5e7eb" opacity=".75"/>`;
     }
-  } else { /* search */
-    s += `<rect width="232" height="40" rx="20" fill="#17191c" stroke="#26292e"/><circle cx="24" cy="20" r="7" fill="none" stroke="${c}" stroke-width="2"/><path d="M29 25l6 6" stroke="${c}" stroke-width="2" stroke-linecap="round"/><rect x="46" y="17" width="110" height="6" rx="3" fill="#6a7078"/>`;
+  } else { /* search: a query, then results arriving */
+    s += `<rect width="232" height="40" rx="20" fill="#17191c" stroke="#26292e"/><g class="mg"><circle cx="24" cy="20" r="7" fill="none" stroke="${c}" stroke-width="2"/><path d="M29 25l6 6" stroke="${c}" stroke-width="2" stroke-linecap="round"/></g><rect class="qy" x="46" y="17" width="110" height="6" rx="3" fill="#6a7078"/>`;
     for (let i = 0; i < 3; i++){
       const y = 62 + i * 64;
-      s += `<rect y="${y}" width="232" height="52" rx="9" fill="#17191c" stroke="#26292e"/><rect x="14" y="${y + 13}" width="22" height="26" rx="3" fill="#f3f3f3"/><rect x="48" y="${y + 15}" width="${120 - i * 16}" height="6" rx="3" fill="#e5e7eb"/><rect x="48" y="${y + 30}" width="${90 + i * 10}" height="5" rx="2.5" fill="#363a40"/>`
-         + `<rect x="194" y="${y + 16}" width="24" height="20" rx="5" fill="${c}" opacity="${1 - i * .28}"/><text x="206" y="${y + 31}" text-anchor="middle" fill="#0e0f11" font-size="11" font-weight="800">${i + 1}</text>`;
+      s += `<g class="rs" style="--n:${i}"><rect y="${y}" width="232" height="52" rx="9" fill="#17191c" stroke="#26292e"/><rect x="14" y="${y + 13}" width="22" height="26" rx="3" fill="#f3f3f3"/><rect x="48" y="${y + 15}" width="${120 - i * 16}" height="6" rx="3" fill="#e5e7eb"/><rect x="48" y="${y + 30}" width="${90 + i * 10}" height="5" rx="2.5" fill="#363a40"/>`
+         + `<rect x="194" y="${y + 16}" width="24" height="20" rx="5" fill="${c}" opacity="${1 - i * .28}"/><text x="206" y="${y + 31}" text-anchor="middle" fill="#0e0f11" font-size="11" font-weight="800">${i + 1}</text></g>`;
     }
   }
   return s;
@@ -594,9 +646,6 @@ function motif(kind, c){
 function art(id){
   const p = DATA.projects.find(x => x.id === id), a = p.art, n = a.metric.length;
   const size = n <= 3 ? 124 : n <= 4 ? 108 : n <= 6 ? 84 : 64;
-  // Number each piece of the diagram so the hover animation can stagger them.
-  let k = 0;
-  const parts = motif(a.motif, a.color).replace(/<(rect|circle|path|text)\b/g, m => `${m} style="--i:${Math.min(k++, 44)}"`);
   return `<svg viewBox="0 0 640 450" preserveAspectRatio="xMidYMid slice" font-family="Manrope,sans-serif">
     <defs><pattern id="g-${id}" width="32" height="32" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#fff" opacity=".07"/></pattern>
     <radialGradient id="r-${id}" cx="18%" cy="100%" r="80%"><stop offset="0" stop-color="${a.color}" stop-opacity=".22"/><stop offset="1" stop-color="${a.color}" stop-opacity="0"/></radialGradient></defs>
@@ -604,7 +653,7 @@ function art(id){
     <text class="a-metric" x="44" y="290" fill="#fff" font-size="${size}" font-weight="700" letter-spacing="-4">${a.metric}</text>
     <rect class="a-bar" x="46" y="318" width="34" height="4" rx="2" fill="${a.color}"/>
     <text class="a-cap" x="46" y="356" fill="#9aa0a8" font-size="19" font-weight="500">${a.cap}</text>
-    <g transform="translate(366 100)"><g class="motif m-${a.motif}">${parts}</g></g></svg>`;
+    <g transform="translate(366 100)"><g class="motif" style="color:${a.color}">${motif(a.motif, a.color)}</g></g></svg>`;
 }
 
 // A project's cover is always the generated card, so every card matches; real screenshots appear inside the project page.
