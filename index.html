@@ -105,11 +105,25 @@ section{position:relative}
 .thumb>svg,.thumb>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:transform .9s var(--ease)}
 .card-in:hover .thumb>svg,.card-in:hover .thumb>img{transform:scale(1.045)}
 .badge{position:absolute;left:12px;top:12px;z-index:2;background:#fff;border-radius:999px;padding:5px 11px;font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
-.go{position:absolute;left:50%;top:50%;z-index:2;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;background:#fff;display:grid;place-items:center;
-  font-size:20px;box-shadow:0 10px 26px rgba(0,0,0,.3);opacity:0;transform:scale(.4);transition:opacity .35s,transform .5s var(--ease)}
+.go{position:absolute;right:14px;top:14px;z-index:2;width:46px;height:46px;border-radius:50%;background:#fff;display:grid;place-items:center;
+  font-size:17px;box-shadow:0 10px 26px rgba(0,0,0,.3);opacity:0;transform:scale(.4);transition:opacity .35s,transform .5s var(--ease)}
 .card-in:hover .go,.card-in:focus-visible .go{opacity:1;transform:none}
 .card h3{font-size:clamp(18px,1.75vw,25px);font-weight:500;line-height:1.35;margin:18px 12px 16px;max-width:17em;letter-spacing:-.01em}
 .card .chips{margin:0 12px}
+
+/* cover-card hover animation: glow swells, headline lifts, accent bar extends, diagram rebuilds piece by piece */
+.thumb svg .a-glow{transform-box:fill-box;transform-origin:18% 100%;opacity:.75;transition:transform 1s var(--ease),opacity .6s}
+.thumb svg .a-metric,.thumb svg .a-cap{transition:transform .7s var(--ease)}
+.thumb svg .a-bar{transform-box:fill-box;transform-origin:left center;transition:transform .7s var(--ease)}
+.card-in:hover .a-glow,.card-in:focus-visible .a-glow{transform:scale(1.7);opacity:1}
+.card-in:hover .a-metric,.card-in:focus-visible .a-metric{transform:translateY(-8px)}
+.card-in:hover .a-cap,.card-in:focus-visible .a-cap{transform:translateY(-3px)}
+.card-in:hover .a-bar,.card-in:focus-visible .a-bar{transform:scaleX(3)}
+.thumb .motif>*{transform-box:fill-box;transform-origin:center}
+.card-in:hover .motif>*,.card-in:focus-visible .motif>*{animation:pop .75s var(--ease) both;animation-delay:calc(var(--i,0) * 16ms)}
+.card-in:hover .m-wave>rect[rx="2.5"]{animation:wv .55s ease-in-out infinite alternate;animation-delay:calc(var(--i,0) * -90ms)}
+@keyframes pop{from{transform:translateY(18px) scale(.55)}to{transform:none}}
+@keyframes wv{from{transform:scaleY(.3)}to{transform:scaleY(1)}}
 
 /* ---------- expertise rows ---------- */
 .svc-list{position:relative}
@@ -371,6 +385,25 @@ const DATA = {
      quote:'Each page goes to the prompt written for it, and each extracted field points back to the text it came from.',
      steps:['A page classifier routes each PDF page to the right prompt.','LLM calls run in async batches with retry and backoff.','Every extracted field links to highlighted source text.','Clinicians review the result against the source.'],
      results:[{v:'~5×', k:'throughput'}, {v:'~50%', k:'fewer failures'}]},
+    {id:'platform', name:'Clinical Platform', title:'Clinical Data Platform', group:'mpiriq', domain:'Healthcare', tags:['Full-Stack','MPIRIQ'],
+     art:{metric:'E2E', cap:'from system design to the UI', motif:'stack', color:'#2dd4bf'},
+     desc:'the backend, frontend, CI and cloud infrastructure of a clinical data platform used by medical practices across Germany.',
+     stack:'FastAPI, React, GCP Pub/Sub, Kubernetes, Terraform, CI',
+     quote:'Product features were led from system design through to the UI, including an event-driven notification service and plan- and role-based access control.',
+     steps:['A FastAPI backend and a React frontend.','An event-driven notification service.','Plan- and role-based access control.','GCP infrastructure with Pub/Sub, Kubernetes and Terraform.']},
+    {id:'evals', name:'Evaluation Workflow', title:'LLM Evaluation Workflow', group:'mpiriq', domain:'LLM Evaluation', tags:['Evaluation','MPIRIQ'],
+     art:{metric:'P / R', cap:'scored against gold sets', motif:'match', color:'#a3e635'},
+     desc:"the team's evaluation workflow, which re-scores every prompt or model change against hand-labelled gold sets.",
+     stack:'Python, versioned prompts, hand-labelled gold sets',
+     quote:'Every prompt or model change is re-run against hand-labelled gold sets and scored for precision and recall.',
+     steps:['Prompts are versioned.','Hand-labelled gold sets define the expected output.','Each run is scored for precision and recall.','The evaluation re-runs on every prompt or model change.'],
+     results:[{v:'2', k:'junior AI researchers mentored from experiment to production'}]},
+    {id:'coding', name:'Medical Coding Agent', title:'MedDRA / ICD-10-CM Coding Agent', group:'mpiriq', domain:'Healthcare', tags:['Tool-Calling Agent','MPIRIQ'],
+     art:{metric:'ICD-10', cap:'coded by a tool-calling agent', motif:'search', color:'#f87171'},
+     desc:'a tool-calling agent that assigns MedDRA and ICD-10-CM codes and sends uncertain cases to a person.',
+     stack:'Python, LLM tool calling',
+     quote:'The agent searches the code dictionary, validates its candidates against the code hierarchy, and hands low-confidence cases to human review.',
+     steps:['The agent searches the code dictionary.','Candidates are validated against the code hierarchy.','Low-confidence cases go to human review.']},
     {id:'icmr', name:'ICMR Chatbot', title:'ICMR Medical Research Chatbot', group:'gravitas', domain:'Healthcare', tags:['RAG','Gravitas AI'],
      art:{metric:'97%', cap:'answer accuracy, up from 65%', motif:'bars', color:'#f472b6'},
      desc:'a retrieval-augmented chatbot for the Indian Council of Medical Research, reworked for accuracy and speed.',
@@ -392,6 +425,27 @@ const DATA = {
      quote:'Hybrid search and reranking find the passages; every answer cites them.',
      steps:['Hybrid search combines BM25 with vector retrieval.','Results are reranked.','Answers are citation-backed.',"The chatbot is integrated into the client's systems."],
      results:[{v:'50,000+', k:'documents searched'}, {v:'15s → 5s', k:'search latency'}]},
+    {id:'cost', name:'Cost Optimisation', title:'Chatbot Cost Optimisation', group:'gravitas', domain:'LLM Cost', tags:['Semantic Caching','Gravitas AI'],
+     art:{metric:'~$150K', cap:'saved per year', motif:'rank', color:'#4ade80'},
+     desc:'a redesign of a production chatbot architecture to cut API and infrastructure spend.',
+     stack:'Semantic caching, model routing, prompt trimming',
+     quote:'Repeat queries are served from a semantic cache, simple intents go to smaller models, and prompt context is trimmed.',
+     steps:['Semantic caching answers repeat queries.','Simple intents are routed to smaller models.','Prompt context is trimmed.'],
+     results:[{v:'~$150K', k:'lower API and infrastructure spend per year'}]},
+    {id:'finetune', name:'Model Fine-Tuning', title:'Open-Model Fine-Tuning', group:'gravitas', domain:'Fine-tuning', tags:['QLoRA','Gravitas AI'],
+     art:{metric:'~25%', cap:'accuracy gain over base models', motif:'layers', color:'#c084fc'},
+     desc:'fine-tuning of Llama, Mistral and Gemma on domain data, measured against the base models.',
+     stack:'QLoRA, Unsloth, Llama, Mistral, Gemma, Hugging Face',
+     quote:'Llama, Mistral and Gemma were fine-tuned with QLoRA on more than 220K domain records and compared with the base models on a held-out evaluation set.',
+     steps:['Training data: 220K+ domain records.','Llama, Mistral and Gemma are fine-tuned with QLoRA using Unsloth.','Accuracy is measured on a held-out evaluation set.'],
+     results:[{v:'220K+', k:'domain records'}, {v:'~25%', k:'accuracy gain over the base models'}]},
+    {id:'invoice', name:'Invoice Extraction', title:'Invoice Extraction Pipeline', group:'gravitas', domain:'Finance', tags:['OCR + LLM','Gravitas AI'],
+     art:{metric:'~90%', cap:'of manual data entry automated', motif:'docs', color:'#38bdf8'},
+     desc:'a pipeline that reads invoices, extracts their fields and checks the numbers before anything is entered.',
+     stack:'OCR, LLM field extraction, rule-based validation',
+     quote:'Rule-based checks on totals and tax decide which invoices pass straight through and which go to a person.',
+     steps:['OCR reads each invoice.','An LLM extracts the fields.','Rule-based checks validate totals and tax.','The remainder is routed to human review.'],
+     results:[{v:'~90%', k:'of manual data entry automated'}, {v:'10,000+', k:'invoices per month'}]},
 
     /* ---- open-source projects (github.com/hjskhan); screenshots live in assets/projects ---- */
     {id:'dcgan', name:'Anime DCGAN', title:'DCGAN Anime Face Generation', group:'oss', domain:'GenAI', tags:['PyTorch','GitHub'],
@@ -496,6 +550,11 @@ function motif(kind, c){
       s += `<rect x="${i * 9}" y="${125 - h / 2}" width="5" height="${h}" rx="2.5" fill="${c}" opacity="${i > 16 ? .3 : 1}"/>`;
     }
     s += `<rect x="0" y="224" width="96" height="26" rx="13" fill="#17191c" stroke="#26292e"/><circle cx="16" cy="237" r="5" fill="${c}"/><rect x="28" y="234" width="54" height="6" rx="3" fill="#6a7078"/>`;
+  } else if (kind === 'stack'){ /* product layers */
+    ['UI', 'API', 'Events', 'Infra'].forEach((t, i) => {
+      const y = 6 + i * 62;
+      s += `<rect x="${i * 10}" y="${y}" width="${232 - i * 20}" height="48" rx="10" fill="${i ? '#17191c' : c}" stroke="${i ? '#26292e' : c}"/><text x="116" y="${y + 30}" text-anchor="middle" fill="${i ? '#c9ced6' : '#0e0f11'}" font-size="15" font-weight="700">${t}</text>`;
+    });
   } else if (kind === 'grid'){ /* generated image tiles */
     const pal = [c, '#e5e7eb', '#6a7078', '#33373c', c];
     for (let i = 0; i < 6; i++) for (let j = 0; j < 6; j++)
@@ -534,15 +593,18 @@ function motif(kind, c){
 }
 function art(id){
   const p = DATA.projects.find(x => x.id === id), a = p.art, n = a.metric.length;
-  const size = n <= 3 ? 124 : n <= 4 ? 108 : 84;
+  const size = n <= 3 ? 124 : n <= 4 ? 108 : n <= 6 ? 84 : 64;
+  // Number each piece of the diagram so the hover animation can stagger them.
+  let k = 0;
+  const parts = motif(a.motif, a.color).replace(/<(rect|circle|path|text)\b/g, m => `${m} style="--i:${Math.min(k++, 44)}"`);
   return `<svg viewBox="0 0 640 450" preserveAspectRatio="xMidYMid slice" font-family="Manrope,sans-serif">
     <defs><pattern id="g-${id}" width="32" height="32" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#fff" opacity=".07"/></pattern>
     <radialGradient id="r-${id}" cx="18%" cy="100%" r="80%"><stop offset="0" stop-color="${a.color}" stop-opacity=".22"/><stop offset="1" stop-color="${a.color}" stop-opacity="0"/></radialGradient></defs>
-    <rect width="640" height="450" fill="#0e0f11"/><rect width="640" height="450" fill="url(#g-${id})"/><rect width="640" height="450" fill="url(#r-${id})"/>
-    <text x="44" y="290" fill="#fff" font-size="${size}" font-weight="700" letter-spacing="-4">${a.metric}</text>
-    <rect x="46" y="318" width="34" height="4" rx="2" fill="${a.color}"/>
-    <text x="46" y="356" fill="#9aa0a8" font-size="19" font-weight="500">${a.cap}</text>
-    <g transform="translate(366 100)">${motif(a.motif, a.color)}</g></svg>`;
+    <rect width="640" height="450" fill="#0e0f11"/><rect width="640" height="450" fill="url(#g-${id})"/><rect class="a-glow" width="640" height="450" fill="url(#r-${id})"/>
+    <text class="a-metric" x="44" y="290" fill="#fff" font-size="${size}" font-weight="700" letter-spacing="-4">${a.metric}</text>
+    <rect class="a-bar" x="46" y="318" width="34" height="4" rx="2" fill="${a.color}"/>
+    <text class="a-cap" x="46" y="356" fill="#9aa0a8" font-size="19" font-weight="500">${a.cap}</text>
+    <g transform="translate(366 100)"><g class="motif m-${a.motif}">${parts}</g></g></svg>`;
 }
 
 // A project's cover is always the generated card, so every card matches; real screenshots appear inside the project page.
