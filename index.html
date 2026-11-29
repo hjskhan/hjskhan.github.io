@@ -350,6 +350,28 @@ section{position:relative}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important;transition-delay:0s!important}
 }
+
+/* ---------- compact Work and Expertise layout (overrides the larger defaults above) ---------- */
+#work .narrow{width:min(100%,1320px)}
+#work .grid{grid-template-columns:repeat(3,1fr);gap:clamp(16px,1.8vw,26px)}
+#work .card-in{padding:4px 4px 16px;box-shadow:0 10px 26px rgba(0,0,0,.06)}
+#work .card h3{font-size:clamp(15px,1.15vw,17.5px);font-weight:600;margin:13px 10px 10px;line-height:1.35}
+#work .card .chips{margin:0 10px;gap:6px}
+#work .card .chip{height:26px;padding:0 10px;font-size:11.5px}
+#work .badge{left:9px;top:9px;padding:4px 9px;font-size:9px}
+#work .go{right:10px;top:10px;width:36px;height:36px;font-size:14px}
+.more-row{display:flex;justify-content:center;margin-top:clamp(24px,3vw,40px)}
+.more-row[hidden]{display:none}
+.more-row .pill{height:44px;padding:0 22px}
+#expertise .svc-list{display:grid;grid-template-columns:1fr 1fr;column-gap:clamp(24px,4vw,64px)}
+#expertise .roll{font-size:clamp(19px,2vw,29px);letter-spacing:-.01em}
+#expertise .svc-in{padding:20px 14px}
+#expertise .svc.active .svc-in{padding-block:24px 20px}
+#expertise .svc-desc p{font-size:13.5px;max-width:30em}
+#expertise .svc-ico{width:20px;height:20px;font-size:20px}
+#expertise .svc-prev{right:52px;top:-26px;width:clamp(100px,10vw,150px);padding:4px}
+@media (max-width:1100px){#work .grid{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:860px){#work .grid{grid-template-columns:1fr}#expertise .svc-list{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -404,6 +426,7 @@ section{position:relative}
         <a class="pill" id="more-link" target="_blank" rel="noopener">More on GitHub <svg class="i"><use href="#i-arrow"/></svg></a>
       </div>
       <div class="grid" id="grid"></div>
+      <div class="more-row"><button class="pill" id="more-btn"></button></div>
     </div>
   </section>
 
@@ -753,7 +776,7 @@ $('#tabs').innerHTML = `<button data-f="all" aria-pressed="true">All</button>` +
   DATA.groups.map(g => `<button data-f="${g.id}" aria-pressed="false">${g.label}</button>`).join('');
 
 const cardHTML = (p, i) => `
-  <article class="card" data-type="${p.group}" data-r style="--d:${(i % 2) * .15}s">
+  <article class="card" data-type="${p.group}" data-r style="--d:${(i % 3) * .08}s">
     <a class="card-in" href="#/project/${p.id}">
       <div class="thumb"><span class="badge">${p.domain}</span>${visual(p.id)}<span class="go">${ico('arrow')}</span></div>
       <h3>${p.title}</h3>
@@ -866,12 +889,20 @@ if (!reduced){ addEventListener('scroll', parallax, {passive: true}); sheet.addE
 // 5. Work filter tabs.
 function setFilter(f){
   $$('#tabs button').forEach(x => x.setAttribute('aria-pressed', x.dataset.f === f));
+  let shown = 0;
   $$('#grid .card').forEach(c => {
-    const show = f === 'all' || c.dataset.type === f;
+    // The All view starts with the first LIMIT projects; a company or Open Source tab shows its whole group.
+    const show = (f === 'all' || c.dataset.type === f) && (f !== 'all' || expanded || shown++ < LIMIT);
     c.classList.toggle('hide', !show); c.classList.remove('in');
     if (show) requestAnimationFrame(() => requestAnimationFrame(() => c.classList.add('in')));
   });
+  const total = $$('#grid .card').length, mb = $('#more-btn');
+  mb.parentElement.hidden = f !== 'all' || total <= LIMIT;
+  mb.textContent = expanded ? 'Show fewer' : 'Show all ' + total + ' projects';
 }
+const LIMIT = 9; let expanded = false;
+$('#more-btn').addEventListener('click', () => { expanded = !expanded; setFilter('all'); if (!expanded) pageScroll.to($('#work').getBoundingClientRect().top + scrollY); });
+setFilter('all');
 $('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setFilter(b.dataset.f); });
 
 // 6. Expertise rows: each row is a link to a related project. Hover or keyboard focus expands it;
